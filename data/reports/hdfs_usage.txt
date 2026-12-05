@@ -1,3 +1,16 @@
-﻿31989953  31989953  /lake/bronze/http_access
-5192880   5192880   /lake/silver/http_access
-480371    480371    /lake/gold/_verification/features_sim
+19.7 M   19.7 M   /lake/raw/nasa
+529.6 M  529.6 M  /lake/bronze/demo_sim
+30.5 M   30.5 M   /lake/bronze/http_access
+1.3 K    1.3 K    /lake/silver/_rejected
+77.3 M   77.3 M   /lake/silver/demo_sim
+4.5 M    4.5 M    /lake/silver/http_access
+27.3 M   27.3 M   /lake/silver/nasa_access
+469.1 K  469.1 K  /lake/gold/_verification
+364.2 K  364.2 K  /lake/gold/alerts_nasa
+122.7 K  122.7 K  /lake/gold/alerts_sim
+7.4 M    7.4 M    /lake/gold/demo
+7.4 M    7.4 M    /lake/gold/features_nasa
+6.0 M    6.0 M    /lake/gold/features_sim
+7.1 K    7.1 K    /lake/gold/models
+9.8 M    9.8 M    /lake/gold/scores_nasa
+7.8 M    7.8 M    /lake/gold/scores_sim

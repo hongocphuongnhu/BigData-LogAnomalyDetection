@@ -7,7 +7,7 @@ from pathlib import Path
 
 from pyspark.sql import SparkSession, functions as F
 
-from features_common import (CORE_FEATURES, DEFAULT_WINDOW, EXTENDED_FEATURES, MODEL_DIR,
+from features_common import (CORE_FEATURES, DEFAULT_WINDOW, EXTENDED_FEATURES, GOLD_ROOT, MODEL_DIR,
                              MODEL_META_PATH, MIN_REQ_FOR_SCORING, large_clusters_from_sizes,
                              model_input_columns)
 from serving_common import load_scoring_model, score_model
@@ -16,11 +16,15 @@ from serving_common import load_scoring_model, score_model
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", choices=["sim", "nasa"], required=True)
+    # Mac dinh giu duong dan local cu; pipeline HDFS truyen hdfs://namenode:9000/lake/...
+    parser.add_argument("--features-path", default=None, help="Mac dinh {GOLD_ROOT}/features_{source}.")
+    parser.add_argument("--gold-root", default=GOLD_ROOT, help="Thu muc goc ghi scores_* va alerts_*.")
     args = parser.parse_args()
+    features_path = args.features_path or f"{GOLD_ROOT}/features_{args.source}"
     spark = SparkSession.builder.appName(f"score_demo_{args.source}").getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
     spark.conf.set("spark.sql.session.timeZone", "UTC")
-    features = spark.read.parquet(f"/opt/spark/data/gold/features_{args.source}").cache()
+    features = spark.read.parquet(features_path).cache()
     count = features.count()
     if args.source == "sim":
         model, meta = load_scoring_model(MODEL_DIR, MODEL_META_PATH, DEFAULT_WINDOW)
@@ -48,12 +52,12 @@ def main() -> None:
     scored = (score_model(features, model, meta).withColumn("source", F.lit(args.source))
               .withColumn("dt", F.date_format("window_start", "yyyy-MM-dd"))
               .drop("raw", "scaled", *model_input_columns(EXTENDED_FEATURES)))
-    root = "/opt/spark/data/gold"
+    root = args.gold_root.rstrip("/")
     scored.repartition("dt").write.mode("overwrite").partitionBy("dt").parquet(f"{root}/scores_{args.source}")
     saved = spark.read.parquet(f"{root}/scores_{args.source}")
     alerts = saved.filter("is_alert")
     alerts.repartition("dt").write.mode("overwrite").partitionBy("dt").parquet(f"{root}/alerts_{args.source}")
-    print(json.dumps({"source": args.source, "windows": count, "alerts": alerts.count(),
+    print(json.dumps({"source": args.source, "input": features_path, "output": root, "windows": count, "alerts": alerts.count(),
                       "scoring": meta["scoring"], "threshold": meta["threshold"], "k": meta["k"]}))
     features.unpersist()
     spark.stop()

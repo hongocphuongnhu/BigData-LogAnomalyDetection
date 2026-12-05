@@ -1,0 +1,80 @@
+{
+  "input_path": "hdfs://namenode:9000/lake/bronze/demo_sim",
+  "silver_path": "hdfs://namenode:9000/lake/silver/demo_sim",
+  "generated_at": "2026-12-05T09:20:41Z",
+  "rows_read": 1065283,
+  "steps": [
+    {
+      "step": "Doc bronze",
+      "removed": 0,
+      "rows_after": 1065283
+    },
+    {
+      "step": "Loai dong JSON hong",
+      "removed": 0,
+      "rows_after": 1065283
+    },
+    {
+      "step": "Chuan hoa dinh dang (trim, hoa/thuong)",
+      "removed": 0,
+      "rows_after": 1065283
+    },
+    {
+      "step": "Loai dong thieu truong bat buoc",
+      "removed": 0,
+      "rows_after": 1065283
+    },
+    {
+      "step": "Loai dong ts sai dinh dang",
+      "removed": 0,
+      "rows_after": 1065283
+    },
+    {
+      "step": "Loai dong gia tri ngoai danh muc",
+      "removed": 0,
+      "rows_after": 1065283
+    },
+    {
+      "step": "Loai dong gia tri ngoai mien",
+      "removed": 0,
+      "rows_after": 1065283
+    },
+    {
+      "step": "Loai dong vi pham is_anomaly <-> anomaly_label",
+      "removed": 0,
+      "rows_after": 1065283
+    },
+    {
+      "step": "Khu trung theo trace_id",
+      "removed": 0,
+      "rows_after": 1065283
+    },
+    {
+      "step": "Kiem tra lai tap sach",
+      "removed": 0,
+      "rows_after": 1065283
+    },
+    {
+      "step": "Ghi silver",
+      "removed": 0,
+      "rows_after": 1065283
+    }
+  ],
+  "rejected_by_reason": {
+    "malformed_json": 0,
+    "missing_required": 0,
+    "bad_timestamp": 0,
+    "invalid_enum": 0,
+    "out_of_range": 0,
+    "invariant_violation": 0
+  },
+  "rejected_total": 0,
+  "normalized_rows": 0,
+  "duplicates_removed": 0,
+  "silver_rows": 1065283,
+  "post_check": {
+    "violations": 0,
+    "null_event_time": 0,
+    "duplicate_trace_id": 0
+  }
+}

@@ -1,7 +1,7 @@
 ---
 phase: 2
 title: "Chạy toàn bộ pipeline batch trực tiếp trên HDFS"
-status: pending
+status: completed
 priority: P1
 effort: 1.5h (gồm khoảng 1h chờ job)
 dependencies: [1]
@@ -84,19 +84,19 @@ Trong lúc chờ, chỉ xem dòng `OK:` hoặc lỗi của từng bước. Khôn
 
 ## Tiêu chí đạt
 
-- [ ] Log từng job cho thấy input và output đều là `hdfs://namenode:9000/lake/...`. Kiểm tra bằng `grep` trong `data/logs/`.
-- [ ] `hdfs_pipeline.json` khớp số liệu chính thức:
+- [x] Log từng job cho thấy input và output đều là `hdfs://namenode:9000/lake/...`. Kiểm tra bằng `grep` trong `data/logs/`.
+- [x] `hdfs_pipeline.json` khớp số liệu chính thức:
   - NASA 1.891.715 / 1.891.709 / 6 loại.
   - Mô phỏng 1.065.283.
   - Cửa sổ 358.687 / 238.295.
-- [ ] `dq_sim.json` của dữ liệu chính: 0 dòng loại, 0 trùng, `post_check` toàn 0.
-- [ ] Số cảnh báo mô phỏng (`log-alerts`, source `sim`) bằng số cũ, vì chấm bằng model đã chốt nên phải
+- [x] `dq_sim.json` của dữ liệu chính: 0 dòng loại, 0 trùng, `post_check` toàn 0.
+- [x] Số cảnh báo mô phỏng (`log-alerts`, source `sim`) bằng số cũ, vì chấm bằng model đã chốt nên phải
   ra y hệt. Ghi số cảnh báo NASA mới làm số chính thức.
-- [ ] ES `_count` của `logs-sim`, `logs-nasa`, `log-features`, `log-alerts` bằng số dòng nguồn trên HDFS.
-- [ ] Kibana dashboard "Tổng quan log" vẫn hiện số. Trang demo (`python -m console.server`) tab NASA và
+- [x] ES `_count` của `logs-sim`, `logs-nasa`, `log-features`, `log-alerts` bằng số dòng nguồn trên HDFS.
+- [x] Kibana dashboard "Tổng quan log" vẫn hiện số. Trang demo (`python -m console.server`) tab NASA và
   Lô mô phỏng vẫn có cảnh báo.
-- [ ] `git status` không có thay đổi ở `data/gold/models/`, `data/reports/model_meta.json`, `metrics_*.json`.
-- [ ] Commit cục bộ.
+- [x] `git status` không có thay đổi ở `data/gold/models/`, `data/reports/model_meta.json`, `metrics_*.json`.
+- [x] Commit cục bộ.
 
 ## Nếu lỗi
 
@@ -108,7 +108,58 @@ Trong lúc chờ, chỉ xem dòng `OK:` hoặc lỗi của từng bước. Khôn
 
 ## Kết quả bàn giao (điền khi xong)
 
-- Bảng số dòng từng tầng trên HDFS và thời gian từng bước:
-- Số cảnh báo NASA chính thức (lần chạy 05/12):
-- Số document ES:
+Lệnh đã chạy (05/12): `python -B scripts/run_all.py --batch --lake hdfs`, kiểm tra số dòng, rồi
+`python -B scripts/run_all.py --serve --lake hdfs`. Hai lệnh tách nhau để chỉ export khi số dòng đã khớp.
+`run_all.py` tự so với `EXPECTED_ROWS` và `raise` (không export) nếu lệch. Lần này khớp hết: `matches_official: true`.
+
+- Bảng số dòng từng tầng trên HDFS (`jobs/verify_lake.py` đọc lại từ `hdfs://namenode:9000/lake/...`)
+  và thời gian từng bước. Nguồn: `data/reports/hdfs_pipeline.json`.
+
+  | Tầng | Đường dẫn `/lake/...` | Số dòng | Partition | Dung lượng tầng |
+  |---|---|---|---|---|
+  | raw | `raw/nasa` (.gz) | 1.891.715 | – | 19,7 MB |
+  | bronze | `bronze/demo_sim` (JSONL) | 1.065.283 | – | 529,6 MB (`demo_sim`); cả tầng 560 MB |
+  | silver | `silver/nasa_access` | 1.891.709 (+6 loại: 5 `malformed_request`, 1 `malformed_line`) | 662 dt/hour | 27,3 MB |
+  | silver | `silver/demo_sim` | 1.065.283 (0 loại, 0 trùng) | 25 dt/hour | 77,3 MB |
+  | gold | `gold/features_nasa` / `scores_nasa` / `alerts_nasa` | 358.687 / 358.687 / 2.423 | 28 dt | |
+  | gold | `gold/features_sim` / `scores_sim` / `alerts_sim` | 238.295 / 238.295 / 2.069 | 2 dt | cả tầng gold 39,4 MB |
+
+  | Bước | Input → output | Giây |
+  |---|---|---|
+  | `hdfs dfs -put` raw NASA | local → `/lake/raw/nasa` | 12,8 |
+  | `hdfs dfs -put` bronze mô phỏng | local → `/lake/bronze/demo_sim` | 64,9 |
+  | `ingest_nasa.py` | `raw/nasa` → `silver/nasa_access` | 168,0 |
+  | `ingest_http_access.py` | `bronze/demo_sim` → `silver/demo_sim` | 56,6 |
+  | `build_features.py --source nasa` | `silver/nasa_access` → `gold/features_nasa` | 33,0 |
+  | `score_demo_batch.py --source nasa` | `gold/features_nasa` → `gold/scores_nasa`, `alerts_nasa` | 39,5 |
+  | `build_features.py --source sim` | `silver/demo_sim` → `gold/features_sim` | 27,4 |
+  | `score_demo_batch.py --source sim` | `gold/features_sim` → `gold/scores_sim`, `alerts_sim` | 26,4 |
+  | `hdfs dfs -put` model đã chốt | local → `/lake/gold/models/kmeans_core` | 11,4 |
+  | `verify_lake.py` (đếm lại) | đọc 12 đường dẫn HDFS | 20,5 |
+  | 6 lượt `export_to_es.py` | HDFS → ES (logs-sim 114,1; logs-nasa 198,5; features sim 53,7 / nasa 59,4; alerts 18,5 / 18,9) | 463,1 |
+
+  Batch tổng cộng 440 s, export 463 s (khoảng 15 phút, nhanh hơn ước tính 1 h).
+  `hdfs fsck /lake`: HEALTHY, 1.762 file, 1.732 block, 0 thiếu, 0 hỏng, replication 1 (1 DataNode).
+- Số cảnh báo NASA chính thức (lần chạy 05/12): **2.423** (k = 3, θ = 7,9931), bằng số cũ.
+  Mô phỏng: **2.069** (k = 2, θ = 7,4929), bằng số cũ.
+- Số document ES (sau export từ HDFS): `logs-sim` 1.065.283; `logs-nasa` 1.891.709;
+  `log-features` sim 238.295, nasa 358.687; `log-alerts` sim 2.069, nasa 2.423. Bản ghi `stream`
+  (1.745 features, 517 alerts) không bị động tới vì `--replace-source` chỉ xóa đúng source đang export.
+- Kiểm tra khác: 13/13 log `data/logs/hdfs-*.log` có `hdfs://namenode:9000/lake`. `dq_sim.json`:
+  0 loại theo mọi lý do, 0 trùng, `post_check` toàn 0. Trang demo `/api/alerts` trả nasa 2.423, sim 2.069.
+  Kibana còn 2 dashboard ("Tổng quan log", "Bất thường & cảnh báo"), data view `logs-*` trỏ vào index đủ
+  dữ liệu. Chỉ kiểm qua API, chưa mở giao diện Kibana để xem bằng mắt. Luật Kibana giữ nguyên ID
+  `071e5aa4-…` (`kibana/rule-id.json` không đổi). `git status` không có thay đổi ở `data/gold/models/`,
+  `model_meta.json`, `metrics_*.json`.
 - Ghi chú cho phiên 03:
+  - Dữ liệu chính trên HDFS: `hdfs://namenode:9000/lake/silver/{nasa_access,demo_sim}` và
+    `…/gold/{features,scores,alerts}_{nasa,sim}`. Job Spark SQL nên nhận đường dẫn này qua tham số.
+  - Bản local `data/silver/`, `data/gold/` **không** được chạy lại ở phiên này: vẫn là bản cũ, cùng số dòng.
+  - Output HDFS cũ (bản `-put` trước đây) đã chuyển vào `/lake/_history/<uuid>/` chứ không xóa.
+    `/lake` vẫn còn thư mục cũ không dùng: `bronze/http_access`, `silver/http_access`, `gold/demo`,
+    `gold/_verification`, `_smoke`. Chúng có trong `hdfs_usage.txt`; có thể dọn nếu muốn số gọn.
+  - `run_all.py --lake hdfs` đặt tiền tố `hdfs-` cho tên log trong `data/logs/`. Lệnh cũ `--lake local`
+    (mặc định) giữ nguyên hành vi.
+  - Bước ghi `kibana/dashboards.ndjson` trong `kibana_setup.py` chỉ làm đổi timestamp; đã hoàn nguyên, không commit.
+  - Trước khi chạy job lớn: `docker stop news-mongo news-redis news-redisinsight` (RAM trống chỉ ~650 MB
+    khi chúng chạy), xong thì `docker start` lại.
