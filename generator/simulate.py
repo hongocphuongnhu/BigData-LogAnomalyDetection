@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .attacks import ATTACK_GENERATORS
+from .dirty import DIRTY_TYPES, inject_dirty
 from .log_contract import FIELD_ORDER, validate
 from .traffic_normal import generate_normal_traffic
 
@@ -41,6 +42,12 @@ def parse_args(argv=None) -> argparse.Namespace:
         help="Thoi diem bat dau timeline, ISO 8601 UTC (vi du 2026-01-15T00:00:00Z). Default: now.",
     )
     p.add_argument("--out-dir", type=str, default=str(DEFAULT_OUT_DIR), help="Thu muc goc bronze de ghi file.")
+    p.add_argument(
+        "--dirty-rate",
+        type=float,
+        default=0.0,
+        help="Ti le dong ban chen them (vi du 0.03 = 3%%) de kiem chung buoc lam sach. Default: 0 (khong chen).",
+    )
     return p.parse_args(argv)
 
 
@@ -81,6 +88,18 @@ def main(argv=None) -> None:
         ts = r["ts"]
         return ts[0:10], ts[11:13]
 
+    # Dong ban chen SAU khi validate va dung RNG rieng tao sau khi sinh xong
+    # traffic: --dirty-rate 0 khong cham vao rng chinh nen du lieu sach giu
+    # nguyen nhu truoc khi co tinh nang nay.
+    dirty_by_hour: dict[tuple[str, str], list[str]] = {}
+    manifest = None
+    dirty_rng = None
+    if args.dirty_rate > 0:
+        dirty_rng = random.Random(args.seed + 1_000_003)
+        dirty_lines, manifest = inject_dirty(records, args.dirty_rate, dirty_rng)
+        for key, line in dirty_lines:
+            dirty_by_hour.setdefault((key[0:10], key[11:13]), []).append(line)
+
     out_root = Path(args.out_dir)
     written_files = []
     for (date_str, hour_str), group_iter in itertools.groupby(records, key=hour_key):
@@ -90,11 +109,22 @@ def main(argv=None) -> None:
         file_name = f"part-{date_str.replace('-', '')}T{hour_str}0000-{uuid.uuid4().hex[:8]}.jsonl"
         out_path = out_dir / file_name
 
+        lines = [json.dumps({k: r[k] for k in FIELD_ORDER}, ensure_ascii=False) for r in group]
+        # Xen dong ban vao vi tri ngau nhien trong file cung gio, giong log that
+        # (dong loi nam lan giua dong tot chu khong don cuoi file).
+        for line in dirty_by_hour.get((date_str, hour_str), []):
+            lines.insert(dirty_rng.randint(0, len(lines)), line)
         with out_path.open("w", encoding="utf-8") as f:
-            for r in group:
-                f.write(json.dumps({k: r[k] for k in FIELD_ORDER}, ensure_ascii=False))
+            for line in lines:
+                f.write(line)
                 f.write("\n")
-        written_files.append((out_path, len(group)))
+        written_files.append((out_path, len(lines)))
+
+    if manifest is not None:
+        manifest["seed"] = args.seed
+        # Ten bat dau bang "_" -> Spark tu bo qua khi doc thu muc bronze.
+        manifest_path = out_root / "_dirty_manifest.json"
+        manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
 
     normal_count = sum(1 for r in records if not r["is_anomaly"])
     counts = Counter(r["anomaly_label"] for r in records if r["is_anomaly"])
@@ -108,6 +138,11 @@ def main(argv=None) -> None:
         if counts.get(label):
             print(f"  {label:12s}: {counts[label]}")
     print(f"  cache HIT ratio: {cache_hits}/{len(records)} ({100 * cache_hits / len(records):.1f}%)")
+    if manifest is not None:
+        print(f"Chen them {manifest['dirty_lines']} dong ban (dirty-rate {args.dirty_rate}):")
+        for kind in DIRTY_TYPES:
+            print(f"  {kind:20s}: {manifest['injected'][kind]}")
+        print(f"  manifest: {manifest_path}")
 
 
 if __name__ == "__main__":
