@@ -24,7 +24,7 @@ commit ghi rõ là tìm hiểu lý thuyết.
 
 | Tuần | Thời gian | Commit có thật | Nội dung đề xuất | Người |
 |---|---|---|---|---|
-| 1 | 14/09 đến 20/09/2026 | 14/09, 6 commit | Dựng hạ tầng Spark, HDFS, Elasticsearch, Kibana bằng Docker. Hợp đồng log 16 trường, bộ sinh log mô phỏng có nhãn, job ingest bronze sang silver | Như, theo tác giả commit |
+| 1 | 14/09 đến 20/09/2026 | 14/09, 6 commit | Như: dựng hạ tầng Spark, HDFS, Elasticsearch, Kibana bằng Docker. Định: hợp đồng log 16 trường, bộ sinh log mô phỏng có nhãn, job ingest bronze sang silver | Như, Định |
 | 2 | 21/09 đến 27/09/2026 | không | Tìm hiểu lý thuyết access log, mã trạng thái HTTP, mô hình bronze silver gold | Cả nhóm |
 | 3 | 28/09 đến 04/10/2026 | không | Tìm hiểu Spark DataFrame, Spark SQL, Parquet và phân vùng | Cả nhóm |
 | 4 | 05/10 đến 11/10/2026 | không | Tìm hiểu KMeans, silhouette, CBLOF, Structured Streaming | Cả nhóm |
@@ -33,13 +33,13 @@ commit ghi rõ là tìm hiểu lý thuyết.
 | 7 | 26/10 đến 01/11/2026 | 29/10, 3 commit | Trang giám sát tiếng Việt, cảnh báo trực tiếp có giải thích, mô phỏng tấn công và kiểm tra tự động | Như |
 | 8 | 02/11 đến 08/11/2026 | không | Tìm hiểu cách đánh giá mô hình không giám sát, viết tài liệu | Cả nhóm |
 | 9 | 09/11 đến 15/11/2026 | không | Chuẩn bị báo cáo và slide | Cả nhóm |
-| 10 | 16/11 đến 22/11/2026 | 17/11 và 18/11 | Báo cáo phần riêng, trang kết quả tĩnh, giao diện trang giám sát mới, gộp PR số 4 | Như, Định duyệt PR |
+| 10 | 16/11 đến 22/11/2026 | 17/11 và 18/11 | Mỗi người viết báo cáo phần riêng. Như: trang kết quả tĩnh, giao diện trang giám sát mới. Định duyệt và gộp PR số 4 | Như, Định |
 | 11 | 23/11 đến 29/11/2026 | không | Rà soát theo đề bài và rubric, lập kế hoạch hoàn thiện | Cả nhóm |
 | 12 | 30/11 đến 06/12/2026 | 05/12, 3 commit | Kiểm chứng làm sạch bằng dữ liệu bẩn có đáp án, chạy toàn bộ pipeline trên HDFS, thống kê lỗi bằng Spark SQL, đo hiệu năng, viết lại báo cáo | Như |
 
-Lưu ý cho lượt B. Commit tuần 1 do tài khoản của Như đẩy, trong khi bảng phân công ở mục 0.2 giao bộ sinh
-log và làm sạch cho Định. Ghi lịch theo đúng tác giả commit, còn bảng phân công ghi theo phân công của
-nhóm. Không ghi chi tiết tên nhánh hay số commit có gạch.
+Lưu ý cho lượt B. Cột Người ghi theo phân công của nhóm ở mục 0.2, không theo tài khoản đẩy commit, vì
+commit tuần 1 do tài khoản của Như đẩy chung cho cả hạ tầng và bộ sinh log. Tuần 1 và tuần 5 tách rõ phần
+của từng người trong cột Nội dung. Không ghi chi tiết tên nhánh hay số commit có gạch.
 
 ## 0.2 Công việc của từng thành viên
 
@@ -264,10 +264,15 @@ Bảng 1.2. Cột: Yêu cầu, Thành phần đáp ứng, Mục trong báo cáo.
   với mã document cố định theo nguồn, IP và đầu cửa sổ, nên chạy lại không nhân đôi. Checkpoint ghi lại file
   đã đọc.
 - Khi không có model, dùng luật dự phòng có thêm tín hiệu DDoS phá cache theo IP.
-- Bảng 3.9 kết quả kiểm thử: DDoS [I2] đến [I5], scan [I6] đến [I8], traffic thường [I9], nhánh model [I10].
-  Phải ghi trung thực [I1]: ba bài kiểm thử có file kết quả chạy bằng luật dự phòng ngày 13/10, trước khi model
-  được bàn giao. Nhánh model chỉ có kiểm thử chức năng [I10] và ảnh dashboard ngày 29/10.
-- Khởi động lại stream không nhân đôi cảnh báo [I4], [I8].
+- Bảng 3.9 kết quả kiểm thử bằng mô hình KMeans và CBLOF ngày 05/12 [I1]. Cột: bài kiểm thử, bản ghi,
+  độ trễ, cửa sổ bị cảnh báo, IP tấn công bị cảnh báo, báo nhầm, kết quả. DDoS [I2] đến [I5], đạt.
+  Scan [I6] đến [I8], đạt. Traffic thường [I9], không đạt vì 5 cửa sổ báo nhầm so với giới hạn 2.
+- Đoạn phân tích bài không đạt [I10]: cả 5 cửa sổ báo nhầm đến từ một IP bình thường, mỗi cửa sổ chỉ 3 đến 4
+  request với một nửa là lỗi 5xx. Cửa sổ trượt 1 phút làm cùng một nhóm request xuất hiện trong nhiều cửa sổ,
+  điểm chỉ vượt ngưỡng một chút nên mức nghiêm trọng thấp. Ghi rõ đã giữ nguyên kết quả, không chạy lại.
+- Khởi động lại stream không nhân đôi cảnh báo [I5], [I8]. Luật Kibana ghi thêm lịch sử sau mỗi bài đạt [I12].
+- Một câu so sánh phụ: trước khi có model, luật dự phòng cho độ trễ [IR2], [IR4] và 0 báo nhầm [IR5], ghi rõ là
+  luật dự phòng ngày 13/10. Kiểm thử chức năng nhánh model [I13].
 - Hình `kibana_bat_thuong_model.png`, ảnh dashboard khi chạy model trên luồng DDoS ngày 29/10. Chú thích không
   ghi số trên ảnh vì không có file kết quả.
 
@@ -315,18 +320,21 @@ Bảng 1.2. Cột: Yêu cầu, Thành phần đáp ứng, Mục trong báo cáo.
 
 ### 4.2 Hạn chế, nêu trung thực
 - Precision 0,720 [E10], tức cứ khoảng 4 cảnh báo có hơn 1 cảnh báo sai trên tập test, do ngưỡng chọn không dùng nhãn.
-- Kiểm thử streaming có file kết quả chạy bằng luật dự phòng [I1]. Bài traffic thường cho 0 cảnh báo sai [I9]
-  với luật dự phòng. Trang giám sát khi chạy model cho phép tối đa 2 cảnh báo sai ở kịch bản bình thường [K10],
-  tức có chấp nhận báo nhầm, nhưng chưa có file đo số báo nhầm của model trên luồng. Không viết con số báo nhầm.
+- Streaming bằng mô hình bắt được DDoS và scan [I4], [I8] nhưng bài traffic thường không đạt [I9]: 5 cửa sổ
+  báo nhầm từ một IP có ít request và nửa số request lỗi 5xx [I10]. Giới hạn của bài kiểm thử là 2, giống giới
+  hạn của trang giám sát [K10].
 - Dữ liệu mô phỏng do nhóm tự sinh, phân bố tấn công có thể dễ hơn thực tế.
 - NASA không có nhãn, chỉ đánh giá định tính.
 - Một máy, một worker 2 lõi, một DataNode, hệ số nhân bản 1.
 - Đo hiệu năng chỉ mang tính minh họa.
 - Ngưỡng tính trên cửa sổ cố định 5 phút nhưng streaming dùng cửa sổ trượt 1 phút, chưa hiệu chỉnh riêng.
+  Đây là nguyên nhân trực tiếp của báo nhầm ở [I10]: một nhóm request lỗi lặp lại trong nhiều cửa sổ chồng nhau,
+  và cửa sổ có 3 đến 4 request vẫn được chấm điểm.
 
 ### 4.3 Hướng phát triển
 - Thêm worker và DataNode, tăng hệ số nhân bản. Kafka làm nguồn luồng. Notebook phân tích. Kênh cảnh báo ngoài
-  như email hay chat. So sánh thêm mô hình như Isolation Forest `@liu2008`. Ngưỡng riêng cho cửa sổ trượt.
+  như email hay chat. So sánh thêm mô hình như Isolation Forest `@liu2008`. Ngưỡng riêng cho cửa sổ trượt,
+  tăng số request tối thiểu mỗi cửa sổ hoặc gộp các cửa sổ chồng nhau của cùng một IP thành một cảnh báo.
 
 ## TÀI LIỆU THAM KHẢO
 
@@ -364,22 +372,22 @@ Elasticsearch và Kibana, chạy trang giám sát. Dẫn tới README để xem 
 
 | Hình | File | Trạng thái |
 |---|---|---|
-| Kiến trúc tổng thể | `doc/images/kien_truc_tong_the.png` | Cần vẽ lại, xem nhận xét dưới bảng |
+| Kiến trúc tổng thể | `doc/images/kien_truc_2026-12-05.png` | Mới, lượt A2, vẽ bằng `scripts/draw_architecture.cjs`, thay `kien_truc_tong_the.png` |
 | Spark master và các ứng dụng | `doc/images/spark_apps_2026-12-05.png` | Mới, đúng 1 worker, 2 lõi, 2 GiB |
 | Thư mục hồ dữ liệu trên HDFS | `doc/images/hdfs_lake_2026-12-05.png` | Mới |
 | Tầng gold trên HDFS | `doc/images/hdfs_gold_2026-12-05.png` | Mới, có error_stats, models |
-| Tỷ lệ lỗi theo nguồn | `data/reports/figures/errors_status_by_source.png` | Mới, phiên 03 |
-| Tỷ lệ lỗi theo giờ NASA | `data/reports/figures/errors_hourly_nasa.png` | Mới, phiên 03 |
-| Lỗi theo nhãn mô phỏng | `data/reports/figures/errors_by_label_sim.png` | Mới, phiên 03 |
-| Đo hiệu năng | `data/reports/figures/benchmark.png` | Mới, phiên 03 |
-| Silhouette theo k | `data/reports/figures/model_silhouette_by_k.png` | Còn đúng, model không đổi |
-| Phân bố điểm và ngưỡng | `data/reports/figures/model_score_distribution.png` | Còn đúng |
-| So sánh phương pháp | `data/reports/figures/model_comparison.png` | Còn đúng |
-| Đường precision recall | `data/reports/figures/model_pr_curve.png` | Còn đúng |
-| Recall theo loại tấn công | `data/reports/figures/model_recall_by_attack.png` | Còn đúng |
-| PCA cụm và PCA tấn công | `data/reports/figures/model_pca_clusters.png`, `model_pca_attacks.png` | Còn đúng, tùy chọn |
-| EDA NASA | `data/reports/figures/nasa_requests_per_hour.png`, `nasa_status_distribution.png`, `nasa_top_404_paths.png`, `nasa_top_hosts.png`, `nasa_bytes_histogram.png`, `nasa_requests_per_host.png` | Còn đúng, silver NASA không đổi số dòng. Chọn 2 đến 3 hình |
-| Top cửa sổ bất thường NASA | `data/reports/figures/nasa_top_anomalies.png` | Của lần fit 13/10, khớp metrics_nasa.json top_alerts, không phải lần chạy 05/12. Nên bỏ |
+| Tỷ lệ lỗi theo nguồn | `data/reports/figures/errors_status_by_source.png` | Vẽ lại lượt A2, chữ sạch |
+| Tỷ lệ lỗi theo giờ NASA | `data/reports/figures/errors_hourly_nasa.png` | Vẽ lại lượt A2, chữ sạch |
+| Lỗi theo nhãn mô phỏng | `data/reports/figures/errors_by_label_sim.png` | Vẽ lại lượt A2, chữ sạch |
+| Đo hiệu năng | `data/reports/figures/benchmark.png` | Vẽ lại lượt A2, chữ sạch |
+| Silhouette theo k | `data/reports/figures/model_silhouette_by_k.png` | Vẽ lại lượt A2, chữ sạch, model không đổi |
+| Phân bố điểm và ngưỡng | `data/reports/figures/model_score_distribution.png` | Vẽ lại lượt A2, chữ sạch |
+| So sánh phương pháp | `data/reports/figures/model_comparison.png` | Vẽ lại lượt A2, chữ sạch |
+| Đường precision recall | `data/reports/figures/model_pr_curve.png` | Vẽ lại lượt A2, chữ sạch. Precision trên hình là của mẫu, không phải [E10] |
+| Recall theo loại tấn công | `data/reports/figures/model_recall_by_attack.png` | Vẽ lại lượt A2, chữ sạch |
+| PCA cụm và PCA tấn công | `data/reports/figures/model_pca_clusters.png`, `model_pca_attacks.png` | Vẽ lại lượt A2, bỏ số trên trục, tùy chọn |
+| EDA NASA | `data/reports/figures/nasa_requests_per_hour.png`, `nasa_status_distribution.png`, `nasa_top_404_paths.png`, `nasa_top_hosts.png`, `nasa_bytes_histogram.png`, `nasa_requests_per_host.png` | Vẽ lại lượt A2, chữ sạch, silver NASA không đổi số dòng. Chọn 2 đến 3 hình. Tên host, path trên trục là dữ liệu, giữ nguyên gạch nối |
+| Top cửa sổ bất thường NASA | `data/reports/figures/nasa_top_anomalies.png` | Vẽ lại chữ ở lượt A2 nhưng vẫn là số của lần fit 13/10 trong metrics_nasa.json, không phải lần chạy 05/12. Nên bỏ |
 | Dashboard Tổng quan log | `doc/images/kibana_tong_quan_log_2026-12-05.png` | Mới, đã cắt bỏ hàng panel mô phỏng hiện N/A |
 | Dashboard Bất thường và cảnh báo | `doc/images/kibana_bat_thuong_model.png` | Ảnh 29/10, model chạy trên luồng DDoS, còn dùng được |
 | Trang giám sát tổng quan | `doc/images/console_tong_quan_2026-12-05.png` | Mới, thay ảnh cũ hiện 4 lõi |
@@ -389,12 +397,15 @@ Elasticsearch và Kibana, chạy trang giám sát. Dẫn tới README để xem 
 Đường dẫn hình trong md tính từ thư mục `doc/`, ví dụ `![Hình 3.5. ...](images/x.png)` và
 `![...](../data/reports/figures/x.png)`.
 
-### Nhận xét hình kiến trúc `kien_truc_tong_the.png`
+### Hình kiến trúc `kien_truc_2026-12-05.png`
 
-Không còn đúng hoàn toàn, nên vẽ lại trước lượt C:
-- Ô HDFS chỉ ghi bronze. Nay raw, bronze, silver, gold đều nằm trên HDFS, Spark đọc và ghi trực tiếp.
-- Thiếu khối thống kê lỗi bằng Spark SQL và luồng từ gold trên HDFS sang Elasticsearch.
-- Chữ trong hình có ngoặc đơn, mũi tên, chấm phẩy, dấu cộng, vi phạm quy tắc văn phong nếu soi kỹ.
-- Phần streaming, Elasticsearch, Kibana, trang giám sát vẫn đúng.
-Đề xuất dựng lại bằng một trang HTML tĩnh rồi chụp bằng Playwright như `scripts/capture_report_images.cjs`,
-chữ trong hình chỉ dùng dấu phẩy.
+Vẽ lại ở lượt A2 bằng SVG trong `scripts/draw_architecture.cjs`, chụp bằng Playwright, ảnh rộng 2.040 điểm ảnh.
+Bốn nhóm: nguồn log, HDFS với bronze, silver, gold, Spark với làm sạch, trích đặc trưng, thống kê lỗi Spark
+SQL, KMeans và CBLOF, xuất dữ liệu, Structured Streaming, và nhóm phục vụ gồm Elasticsearch, Kibana, trang giám
+sát. Mũi tên vẽ bằng đường SVG, chữ trong hình chỉ có dấu phẩy. Ảnh cũ `kien_truc_tong_the.png` không dùng nữa.
+
+### Chữ trong hình biểu đồ
+
+Lượt A2 sửa chữ trong 4 script `analysis/` và thêm `vizstyle.finalize`: số kiểu Việt Nam, trục ngày dd/mm,
+trục log dùng số thường, và in cảnh báo nếu chữ còn ký tự cấm. Dữ liệu vẽ giữ nguyên, `model_comparison.md`
+không đổi. Ngoại lệ còn lại là tên host và path trên trục của hình NASA, vì đó là giá trị dữ liệu.

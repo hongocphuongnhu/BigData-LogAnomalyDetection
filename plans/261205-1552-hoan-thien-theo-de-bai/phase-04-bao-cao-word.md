@@ -212,13 +212,71 @@ Báo cáo phải đọc như người viết, giọng văn viết trang trọng 
 - [ ] `check_report_style.py` bắt được vi phạm trong file thử và bỏ qua đúng vùng ngoại lệ.
 - [ ] Commit cục bộ.
 
+## Lượt A2: Bổ sung bằng chứng và hình (thêm sau lượt A)
+
+Lượt A phát hiện ba thiếu sót cần xử lý trước khi viết:
+- **Thiếu kết quả streaming của mô hình.** Cả ba file `realtime_*.json` đều chạy bằng luật dự phòng. Kết
+  quả chạy bằng KMeans ngày 29/10 chỉ nằm rải rác trong log `data/raw/setup/qa-*.log`, không có file kết
+  quả để trích. Thiếu phần này, báo cáo không chứng minh được mô hình chạy trong thời gian thực.
+- **Hình kiến trúc đã cũ.** Thiếu tầng silver và gold trên HDFS, thiếu khối Spark SQL. Chữ trong hình có
+  ngoặc và mũi tên.
+- **Chữ trong các hình biểu đồ có dấu bị cấm**, ví dụ nhãn trục `(%)`. Hình nằm trong file Word nên phải
+  sạch như văn bản.
+
+### Đọc trước
+
+`plan.md` mục Bất biến, file phase này (Quy tắc văn phong, Kết quả bàn giao lượt A), `so-lieu-bao-cao.md`,
+`dan-y-bao-cao.md`, `scripts/verify_realtime.py`, các script trong `analysis/`.
+
+### Việc cần làm
+
+1. **Kiểm thử streaming bằng mô hình.**
+   - Tắt trang giám sát nếu đang bật bộ phát hiện. Spark UI ở cổng 8080 không được có app nào đang chạy.
+   - Chạy lần lượt, mỗi lần chờ xong mới chạy lần sau:
+     - `python -B scripts/verify_realtime.py --attack ddos --detector model`
+     - `python -B scripts/verify_realtime.py --attack scan --detector model`
+     - `python -B scripts/verify_realtime.py --attack none --detector model`
+   - Ghi toàn bộ stdout ra `data/logs/`. Tách khối JSON kết quả cuối, lưu thành
+     `data/reports/realtime_model_{ddos,scan,none}.json`, thêm trường `run_date` và `detector`.
+   - Kết quả Đạt hay Không đạt đều giữ nguyên, không chạy lại để chọn kết quả đẹp. Nếu một lần chạy lỗi hạ
+     tầng, ví dụ treo WAITING, thì sửa nguyên nhân rồi chạy lại và ghi chú điều đó.
+   - Thêm các số mới vào `so-lieu-bao-cao.md`: độ trễ tới cảnh báo đầu, số cửa sổ cảnh báo, số IP tấn công
+     bị cảnh báo, số trước và sau khởi động lại, số báo nhầm khi chạy traffic thường. Sửa dàn ý phần thời
+     gian thực và phần hạn chế cho khớp.
+2. **Vẽ lại hình kiến trúc** thành `doc/images/kien_truc_2026-12-05.png`.
+   - Dựng bằng HTML/SVG rồi chụp bằng Playwright trong `data/raw/tools/node_modules`.
+   - Nội dung theo hệ thống hiện tại:
+     - Nguồn log gồm log NASA, bộ sinh log có nhãn, bộ phát log thời gian thực.
+     - HDFS ba tầng bronze, silver, gold.
+     - Spark gồm làm sạch, trích đặc trưng, KMeans và CBLOF, thống kê lỗi Spark SQL, Structured Streaming.
+     - Elasticsearch, Kibana với dashboard và luật cảnh báo, trang giám sát.
+   - Mũi tên vẽ bằng đường nối, không dùng ký tự mũi tên. Chữ trong hình theo Quy tắc văn phong.
+   - Mở ảnh xem lại, chữ phải đọc rõ khi in khổ A4.
+3. **Làm sạch chữ trong hình biểu đồ.**
+   - Rà nhãn, tiêu đề, chú giải trong các script `analysis/*.py` tạo ra những hình có trong dàn ý.
+   - Chỉ sửa chữ: `(%)` thành `, %` hoặc `tính bằng %`, bỏ ngoặc và gạch. Dữ liệu vẽ giữ nguyên.
+   - Chạy lại script để vẽ lại hình.
+   - Nếu một script cần dữ liệu không còn giống lúc vẽ hình cũ, khiến hình mới có thể khác số liệu, thì
+     **không vẽ lại** hình đó. Ghi tên hình vào bàn giao để lượt B cân nhắc thay hoặc bỏ.
+   - Mở từng hình mới xem lại.
+4. **Lịch làm việc:** cột người thực hiện ghi theo phân công của nhóm, giống bảng phân công, không theo tài
+   khoản đã commit. Sửa dàn ý cho khớp.
+5. Commit cục bộ.
+
+### Tiêu chí đạt lượt A2
+
+- [x] Có 3 file `realtime_model_*.json` từ lần chạy thật, số liệu đã vào `so-lieu-bao-cao.md`.
+- [x] Có hình kiến trúc mới, không còn chữ chứa ký tự cấm.
+- [x] Các hình biểu đồ dùng trong báo cáo đã vẽ lại với nhãn sạch, hoặc được ghi rõ lý do giữ hình cũ.
+- [x] Model, metadata, metrics không đổi trong `git status`. Commit cục bộ.
+
 ## Lượt B: Viết mới
 
 ### Đọc trước
 
-`plan.md` mục Bất biến, file phase này (Cấu trúc, Quy tắc văn phong), `so-lieu-bao-cao.md`,
-`dan-y-bao-cao.md`, phần cú pháp ở đầu `scripts/build_bao_cao_nhom.cjs` và danh mục `REFS`. Không đọc lại
-code, không đọc bản báo cáo cũ.
+`plan.md` mục Bất biến, file phase này (Cấu trúc, Quy tắc văn phong, Kết quả bàn giao lượt A và A2),
+`so-lieu-bao-cao.md`, `dan-y-bao-cao.md`, phần cú pháp ở đầu `scripts/build_bao_cao_nhom.cjs` và danh mục
+`REFS`. Không đọc lại code, không đọc bản báo cáo cũ.
 
 ### Việc cần làm
 
@@ -302,6 +360,42 @@ code hoặc JSON khi cần đối chiếu một chỗ cụ thể.
     bộ sinh log và làm sạch cho Định. Lịch ghi theo tác giả commit, bảng phân công ghi theo phân công.
   - Dàn ý dự kiến trích cả 32 khóa REFS; khóa nào không trích thì xóa khỏi REFS.
   - Vẽ lại hình kiến trúc trước lượt C (lượt B hoặc đầu lượt C).
+
+**Lượt A2** (xong 05/12/2026)
+- Kết quả 3 bài kiểm thử streaming bằng mô hình. Docker chạy, Spark UI không có app nào chạy trước khi bắt đầu.
+  Chạy lần lượt mỗi bài một lần bằng `scripts/run_realtime_model_check.py`, script gọi `verify_realtime.py
+  --detector model`, ghi stdout ra `data/logs/realtime_model_<kiểu>.log`, đếm thêm cảnh báo trong Elasticsearch
+  rồi lưu `data/reports/realtime_model_{ddos,scan,none}.json` có `run_date`, `detector = kmeans_cblof`.
+  Không có lỗi hạ tầng, không chạy lại bài nào.
+  - DDoS **đạt**: độ trễ 14,4 giây, 105 cửa sổ bị cảnh báo, 21 trên 21 IP tấn công bị cảnh báo, 0 báo nhầm,
+    105 và 105 document trước và sau khởi động lại.
+  - Scan **đạt**: độ trễ 16,4 giây, 5 cửa sổ, 1 trên 1 IP, 0 báo nhầm, 5 và 5.
+  - Traffic thường **không đạt**: `verify_realtime.py` dừng với AssertionError vì 5 cửa sổ báo nhầm, giới hạn 2.
+    Cả 5 từ một IP bình thường, cửa sổ 3 đến 4 request với nửa là 5xx, điểm 7,53 và 10,76 so với ngưỡng 7,49,
+    mức thấp. Nguyên nhân là cửa sổ trượt 1 phút và ngưỡng chưa hiệu chỉnh cho cửa sổ trượt. Đã giữ nguyên.
+  - Số vào `so-lieu-bao-cao.md` mục I mới, I1 đến I13. Số luật dự phòng cũ chuyển sang mục I', khóa IR1 đến IR5.
+    Dàn ý mục 3.7, 4.2, 4.3 đã sửa theo kết quả này.
+- Hình đã vẽ lại, hình giữ nguyên và lý do.
+  - Kiến trúc mới `doc/images/kien_truc_2026-12-05.png` bằng `scripts/draw_architecture.cjs`, SVG chụp bằng
+    Playwright, rộng 2.040 điểm ảnh, đã mở xem, chữ chỉ có dấu phẩy. Ảnh cũ `kien_truc_tong_the.png` bỏ.
+  - Vẽ lại cả 19 hình trong `data/reports/figures/`: 3 hình thống kê lỗi, `benchmark`, 7 hình mô hình, 6 hình
+    EDA NASA, `nasa_top_anomalies`. Đã kiểm nguồn dữ liệu trước khi vẽ: CSV và JSON trong `data/reports/` không
+    đổi; `data/gold/scores_sim` cục bộ ngày 13/10 cho lại đúng ma trận nhầm lẫn chính thức 567, 221, 1, 70.291;
+    silver NASA cục bộ đủ 1.891.709 dòng. `model_comparison.md` sau khi chạy giống hệt bản cũ.
+  - Chỉ đổi chữ và cách ghi số: bỏ ngoặc, gạch, chấm phẩy, hai chấm, dấu nhân; số kiểu Việt Nam; trục ngày
+    dd/mm; trục log dùng số thường; bỏ số trên trục PCA vì có dấu trừ. Thêm `vizstyle.finalize` in cảnh báo nếu
+    chữ còn ký tự cấm. Sửa thêm hai lỗi hiển thị: tick `2K` thực ra là 2.500 nay ghi `2,5K`, chú giải silhouette
+    đè lên đường nay đặt dưới trục. Đã mở xem từng hình.
+  - Không giữ hình nào. Ngoại lệ chữ còn gạch nối là tên host, path trên trục các hình NASA, vì là giá trị dữ liệu.
+- Lịch làm việc: cột Người ghi theo phân công, tuần 1 là Như và Định, tuần 5 Định và Như, tuần 10 Như và Định,
+  tuần 7, 12 là Như. Bỏ ghi chú ghi theo tác giả commit.
+- Model, `model_meta.json`, `metrics_*.json` không đổi trong `git status`.
+- Ghi chú cho lượt B:
+  - Bảng 3.9 dùng kết quả mô hình mục I. Bài traffic thường phải ghi là không đạt, kèm phân tích I10. Luật dự
+    phòng chỉ nhắc một câu so sánh phụ, ghi rõ ngày 13/10.
+  - Thay ghi chú cũ ở lượt A: nay **đã có** file đo báo nhầm của model trên luồng, là 5 cửa sổ từ 1 IP.
+  - Precision trên hình `model_pr_curve.png` là của mẫu cửa sổ bình thường, không dùng làm số trong văn bản.
+  - Ảnh `kibana_bat_thuong_model.png` vẫn là ảnh 29/10; nếu muốn ảnh mới có thể chụp lại sau một bài kiểm thử.
 
 **Lượt B**
 - Số chương, số bảng, số hình, số tài liệu tham khảo:

@@ -1,0 +1,64 @@
+{
+  "run_date": "2026-12-05",
+  "detector": "kmeans_cblof",
+  "attack": "scan",
+  "passed": true,
+  "exit_code": 0,
+  "run_id": "qa-scan-be72225d",
+  "stdout_log": "data/logs/realtime_model_scan.log",
+  "verify_result": {
+    "attack": "scan",
+    "run_id": "qa-scan-be72225d",
+    "detector": "kmeans_cblof",
+    "latency_seconds": 16.392,
+    "alert_documents_before_restart": 5,
+    "alert_documents_after_restart": 5,
+    "history_before": 14,
+    "history_after": 15,
+    "rule_execution_status": {
+      "status": "ok",
+      "last_execution_date": "2026-12-05T10:36:09.667Z",
+      "last_duration": 497
+    },
+    "rule_last_run": {
+      "outcome": "succeeded",
+      "outcome_order": 0,
+      "warning": null,
+      "outcome_msg": null,
+      "alerts_count": {
+        "new": 0,
+        "ignored": 0,
+        "recovered": 0,
+        "active": 0
+      }
+    },
+    "verified_at": "2026-12-05T10:36:25.098151+00:00"
+  },
+  "error_tail": null,
+  "manifest": {
+    "run_id": "4c1ff62ae831",
+    "started_at": "2026-12-05T10:33:31.505901+00:00",
+    "first_attack_at": "2026-12-05T10:33:51.505Z",
+    "ended_at": "2026-12-05T10:34:46.538325+00:00",
+    "attack_ips": [
+      "8.63.199.9"
+    ],
+    "normal_records": 159,
+    "attack_records": 30,
+    "published_records": 189
+  },
+  "es_counts": {
+    "feature_windows": 99,
+    "alert_windows_total": 5,
+    "alert_windows_attack_ips": 5,
+    "attack_ips": 1,
+    "attack_ips_alerted": 1,
+    "false_positive_windows": 0,
+    "detectors_seen": {
+      "kmeans_cblof": 5
+    },
+    "reasons": {
+      "ratio_sus_path": 5
+    }
+  }
+}

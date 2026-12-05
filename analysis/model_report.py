@@ -34,7 +34,7 @@ CORE_FEATURES = [
     "ratio_post", "ratio_sus_path", "ratio_static", "mean_bytes", "max_bytes",
 ]
 LOG_FEATURES = {"n_req", "burst_rate", "n_distinct_paths", "mean_bytes", "max_bytes"}
-METRICS = [("precision", "Precision"), ("recall", "Recall"), ("f1", "F1"), ("pr_auc", "PR-AUC")]
+METRICS = [("precision", "Precision"), ("recall", "Recall"), ("f1", "F1"), ("pr_auc", "PR AUC")]
 
 
 def method_name(r: dict) -> str:
@@ -42,6 +42,12 @@ def method_name(r: dict) -> str:
              "bisecting": "BisectingKMeans + CBLOF"}
     base = names.get(r["method"], r["method"])
     return base if r["method"] == "rule" else f"{base} · {r['features']}"
+
+
+def display(name: str) -> str:
+    """Ten phuong phap tren hinh: bo ngoac va dau cham giua, ten trong model_comparison.md giu nguyen."""
+    return (name.replace("Rule (ngưỡng)", "Luật ngưỡng").replace("KMeans (tâm cụm riêng)", "KMeans tâm cụm riêng")
+            .replace(" · ", ", ").replace(" + ", " và "))
 
 
 def comparison(metrics: dict, out: Path) -> pd.DataFrame:
@@ -64,13 +70,13 @@ def comparison(metrics: dict, out: Path) -> pd.DataFrame:
         vals = df[col].fillna(0).values
         ax.barh(y + (1.5 - i) * h, vals, height=h, label=label, **vs.bar_kwargs(vs.SERIES[i]))
         for yi, v, raw in zip(y + (1.5 - i) * h, vals, df[col].values):
-            ax.text(v + 0.01, yi, "–" if np.isnan(raw) else f"{v:.2f}", va="center", fontsize=7, color=vs.INK_2)
-    ax.set_yticks(y, df["method"])
+            ax.text(v + 0.01, yi, "không có" if np.isnan(raw) else vs.vn(v, 2), va="center", fontsize=7, color=vs.INK_2)
+    ax.set_yticks(y, [display(m) for m in df["method"]])
     ax.set_xlim(0, 1.1)
     ax.grid(axis="y", visible=False)
     ax.legend(ncol=4, loc="upper left", bbox_to_anchor=(0, -0.06))
     ax.set_title("So sánh phương pháp trên tập test", pad=18)
-    vs.subtitle(ax, "Cấp cửa sổ (IP × 5 phút); ngưỡng = phân vị 99 điểm trên tập train, không dùng nhãn")
+    vs.subtitle(ax, "Cấp cửa sổ IP và 5 phút, ngưỡng là phân vị 99 của điểm trên tập train, không dùng nhãn")
     vs.save(fig, out, "model_comparison.png")
 
     # 2. Recall theo loai tan cong: heatmap mot hue (xanh), chu trang/den theo do sang o.
@@ -78,20 +84,20 @@ def comparison(metrics: dict, out: Path) -> pd.DataFrame:
     fig, ax = plt.subplots(figsize=(8.5, 4.5))
     im = ax.imshow(mat.values, cmap=vs.SEQ_BLUE, vmin=0, vmax=1, aspect="auto")
     ax.set_xticks(range(len(LABELS)), LABELS)
-    ax.set_yticks(range(len(mat)), mat.index)
+    ax.set_yticks(range(len(mat)), [display(m) for m in mat.index])
     ax.grid(False)
     for s in ax.spines.values():
         s.set_visible(False)
     for i in range(mat.shape[0]):
         for j in range(mat.shape[1]):
             v = mat.values[i, j]
-            ax.text(j, i, "–" if np.isnan(v) else f"{v:.2f}", ha="center", va="center", fontsize=9,
+            ax.text(j, i, "không có" if np.isnan(v) else vs.vn(v, 2), ha="center", va="center", fontsize=9,
                     color="white" if (not np.isnan(v) and v > 0.55) else vs.INK)
     cb = fig.colorbar(im, ax=ax, fraction=0.04)
     cb.outline.set_visible(False)
     cb.set_label("Recall", color=vs.INK_2)
     ax.set_title("Recall theo từng loại tấn công", pad=18)
-    vs.subtitle(ax, "Rule bỏ sót DDoS (botnet chia nhỏ request ra nhiều IP); CBLOF bắt được")
+    vs.subtitle(ax, "Luật ngưỡng bỏ sót DDoS vì botnet chia nhỏ request ra nhiều IP, CBLOF bắt được")
     vs.save(fig, out, "model_recall_by_attack.png")
 
     # 3. Silhouette theo k (bo bien the *_own: cung model, chi khac cach cham diem).
@@ -100,15 +106,16 @@ def comparison(metrics: dict, out: Path) -> pd.DataFrame:
     for color, r in zip(vs.SERIES, series):
         ks = sorted(r["silhouette_by_k"], key=int)
         xs, ys = [int(k) for k in ks], [r["silhouette_by_k"][k] for k in ks]
-        ax.plot(xs, ys, color=color, label=method_name(r))
+        ax.plot(xs, ys, color=color, label=display(method_name(r)))
         chosen = r["k"]
         ax.plot([chosen], [r["silhouette_by_k"][str(chosen)]], "o", color=color, markersize=8,
                 markeredgecolor=vs.SURFACE, markeredgewidth=2)
     ax.set_xlabel("Số cụm k")
     ax.set_ylabel("Silhouette")
-    ax.legend(loc="upper right")
-    ax.set_title("Chọn số cụm k theo silhouette (tập train)", pad=18)
-    vs.subtitle(ax, "Chấm tròn = k được chọn (silhouette cao nhất)")
+    # Chu giai dat duoi truc: ben trong se de len duong o k lon.
+    ax.legend(loc="upper left", bbox_to_anchor=(0, -0.16), ncol=2)
+    ax.set_title("Chọn số cụm k theo silhouette trên tập train", pad=18)
+    vs.subtitle(ax, "Chấm tròn là k được chọn, có silhouette cao nhất")
     vs.save(fig, out, "model_silhouette_by_k.png")
     return df
 
@@ -135,7 +142,7 @@ def score_plots(scores: pd.DataFrame, out: Path) -> None:
     if idx < len(thresholds):
         ax.plot([recall[idx]], [precision[idx]], "o", color=vs.SERIES[0], markersize=8,
                 markeredgecolor=vs.SURFACE, markeredgewidth=2)
-        ax.annotate(f"ngưỡng p99 = {thr:.2f}\nP={precision[idx]:.2f}, R={recall[idx]:.2f}",
+        ax.annotate(f"ngưỡng phân vị 99 = {vs.vn(thr, 2)}\nP = {vs.vn(precision[idx], 2)}, R = {vs.vn(recall[idx], 2)}",
                     xy=(recall[idx], precision[idx]), xytext=(-110, -40), textcoords="offset points",
                     fontsize=8, color=vs.INK_2,
                     arrowprops={"arrowstyle": "-", "color": vs.MUTED, "linewidth": 0.8})
@@ -143,7 +150,7 @@ def score_plots(scores: pd.DataFrame, out: Path) -> None:
     ax.set_ylim(0, 1.02)
     ax.set_xlabel("Recall")
     ax.set_ylabel("Precision")
-    ax.set_title("Đường Precision–Recall · KMeans + CBLOF (core)", pad=18)
+    ax.set_title("Đường precision recall, KMeans và CBLOF, đặc trưng core", pad=18)
     vs.subtitle(ax, "Cửa sổ bình thường được lấy mẫu nên precision tuyệt đối mang tính minh hoạ")
     vs.save(fig, out, "model_pr_curve.png")
 
@@ -158,19 +165,19 @@ def score_plots(scores: pd.DataFrame, out: Path) -> None:
         if len(vals) > 4000:
             vals = rng.choice(vals, 4000, replace=False)
         ax.scatter(vals, i + rng.uniform(-0.25, 0.25, len(vals)), s=6, color=color, alpha=0.5, linewidths=0)
-        ax.text(1.0, i, f" n={int(mask.sum()):,}", transform=ax.get_yaxis_transform(), va="center",
+        ax.text(1.0, i, f" n = {vs.vn(int(mask.sum()))}", transform=ax.get_yaxis_transform(), va="center",
                 fontsize=8, color=vs.INK_2)
     ax.axvline(thr, color=vs.INK_2, linewidth=1)
-    ax.text(thr, -0.55, f" ngưỡng {thr:.2f}", fontsize=8, color=vs.INK_2, va="center")
+    ax.text(thr, -0.55, f" ngưỡng {vs.vn(thr, 2)}", fontsize=8, color=vs.INK_2, va="center")
     ax.set_xscale("log")
     ticks = [t for t in (0.1, 0.3, 1, 3, 10, 30, 100) if scores["score"].min() <= t * 3 and t <= scores["score"].max() * 1.5]
-    ax.set_xticks(ticks, [f"{t:g}" for t in ticks])
+    ax.set_xticks(ticks, [f"{t:g}".replace(".", ",") for t in ticks])
     ax.set_ylim(-0.8, len(groups) - 0.5)
     ax.set_yticks(range(len(groups)), [g[0] for g in groups])
     ax.grid(axis="y", visible=False)
-    ax.set_xlabel("Điểm bất thường (khoảng cách tới tâm cụm lớn gần nhất, thang log)")
+    ax.set_xlabel("Điểm bất thường, khoảng cách tới tâm cụm lớn gần nhất, thang log")
     ax.set_title("Phân bố điểm bất thường theo nhãn thật", pad=18)
-    vs.subtitle(ax, "Bên phải ngưỡng = bị cảnh báo; cửa sổ bình thường được lấy mẫu")
+    vs.subtitle(ax, "Bên phải ngưỡng là bị cảnh báo, cửa sổ bình thường được lấy mẫu")
     vs.save(fig, out, "model_score_distribution.png")
 
     # 6. PCA 2D. Trai: to theo cum (k nho -> <= 3 mau). Phai: small multiples moi loai
@@ -184,12 +191,15 @@ def score_plots(scores: pd.DataFrame, out: Path) -> None:
     for c in sorted(scores["cluster"].unique()):
         m = (scores["cluster"] == c).values
         ax.scatter(xy[m, 0], xy[m, 1], s=5, alpha=0.5, linewidths=0, color=vs.SERIES[int(c) % 3],
-                   label=f"cụm {c} ({m.sum():,} cửa sổ)")
+                   label=f"cụm {c}, {vs.vn(m.sum())} cửa sổ")
     ax.set_xlabel("PC1")
     ax.set_ylabel("PC2")
+    # Toa do PCA khong co don vi y nghia, bo so tren truc (so am se co dau tru).
+    ax.set_xticks([])
+    ax.set_yticks([])
     ax.legend(markerscale=3, loc="best")
-    ax.set_title("Các cụm hành vi KMeans (chiếu PCA 2D)", pad=18)
-    vs.subtitle(ax, "Feature core sau log1p + chuẩn hoá")
+    ax.set_title("Các cụm hành vi KMeans, chiếu PCA 2 chiều", pad=18)
+    vs.subtitle(ax, "Đặc trưng core sau biến đổi log1p và chuẩn hóa")
     vs.save(fig, out, "model_pca_clusters.png")
 
     normal = ~scores["is_anomaly"].values
@@ -198,8 +208,10 @@ def score_plots(scores: pd.DataFrame, out: Path) -> None:
         m = (scores["anomaly_label"] == label).values
         ax.scatter(xy[normal, 0], xy[normal, 1], s=3, color=vs.NEUTRAL, alpha=0.35, linewidths=0)
         ax.scatter(xy[m, 0], xy[m, 1], s=12, color=vs.ATTACK_COLORS[label], linewidths=0)
-        ax.set_title(f"{label} ({m.sum():,} cửa sổ)", fontsize=10)
-    fig.suptitle("Vị trí từng loại tấn công so với traffic bình thường (xám) — PCA 2D",
+        ax.set_title(f"{label}, {vs.vn(m.sum())} cửa sổ", fontsize=10)
+        ax.set_xticks([])
+        ax.set_yticks([])
+    fig.suptitle("Vị trí từng loại tấn công so với traffic bình thường màu xám, PCA 2 chiều",
                  x=0.01, ha="left", fontsize=12, fontweight="semibold", color=vs.INK)
     vs.save(fig, out, "model_pca_attacks.png")
 
@@ -208,7 +220,7 @@ def nasa_plot(metrics: dict, out: Path) -> None:
     top = pd.DataFrame(metrics["top_alerts"])
     if top.empty:
         return
-    top["label"] = top["ip"] + "  ·  " + pd.to_datetime(top["window_start"]).dt.strftime("%d/%m %H:%M")
+    top["label"] = top["ip"] + ", " + pd.to_datetime(top["window_start"]).dt.strftime("%d/%m %Hh%M")
     top = top.sort_values("score")
     fig, ax = plt.subplots(figsize=(10, 7))
     ax.barh(top["label"], top["score"], height=0.6, **vs.bar_kwargs(vs.SERIES[0]))
@@ -217,8 +229,8 @@ def nasa_plot(metrics: dict, out: Path) -> None:
     ax.set_xlim(0, top["score"].max() * 1.25)
     ax.grid(axis="y", visible=False)
     ax.set_xlabel("Điểm bất thường")
-    ax.set_title("NASA 07/1995 — 20 cửa sổ (host × 5 phút) bất thường nhất", pad=18)
-    vs.subtitle(ax, "Nhãn bên phải = feature lệch khỏi tâm cụm nhiều nhất (lý do cảnh báo)")
+    ax.set_title("NASA 07/1995, 20 cửa sổ host và 5 phút bất thường nhất", pad=18)
+    vs.subtitle(ax, "Nhãn bên phải là đặc trưng lệch khỏi tâm cụm nhiều nhất, tức lý do cảnh báo")
     vs.save(fig, out, "nasa_top_anomalies.png")
 
 

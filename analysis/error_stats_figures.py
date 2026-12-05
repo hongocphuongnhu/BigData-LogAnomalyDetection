@@ -38,21 +38,21 @@ def fig_hourly_nasa(hourly: pd.DataFrame, out: Path) -> None:
 
     fig, ax = plt.subplots(figsize=(12, 4.6))
     ax.plot(full.index, full["error_rate"] * 100, color=vs.SERIES[0], linewidth=1.1, label="Tỷ lệ lỗi mỗi giờ")
-    ax.axhline(mean_rate * 100, color=vs.MUTED, linewidth=1, label=f"Trung bình {mean_rate:.2%}")
+    ax.axhline(mean_rate * 100, color=vs.MUTED, linewidth=1, label=f"Trung bình {vs.pct(mean_rate, 2)}")
     ax.scatter(spikes.index, spikes["error_rate"] * 100, color=vs.SERIES[1], s=36, zorder=3,
-               label="Giờ đột biến (z ≥ 3, ≥ 50 request)")
+               label="Giờ đột biến, z từ 3 và từ 50 request")
     top3 = spikes.sort_values("z_score", ascending=False).head(3).sort_index()
     for i, (ts, row) in enumerate(top3.iterrows()):
         # Hai gio dot bien sat nhau (23/07, 24/07): nhan truoc dat ben trai de khong de len nhau.
         left = i < len(top3) - 1 and (top3.index[i + 1] - ts) < pd.Timedelta(days=3)
-        ax.annotate(f"{ts:%d/%m %H:00}\n{row['error_rate']:.1%}, z = {row['z_score']:.1f}",
+        ax.annotate(f"{ts:%d/%m}, {ts.hour} giờ\n{vs.pct(row['error_rate'], 1)}, z = {vs.vn(row['z_score'], 1)}",
                     (ts, row["error_rate"] * 100), xytext=(-8 if left else 8, 4), textcoords="offset points",
                     ha="right" if left else "left", fontsize=8, color=vs.INK_2)
-    ax.yaxis.set_major_formatter(PercentFormatter(decimals=1))
-    ax.set_xlabel("Thời gian (giờ, UTC)")
-    ax.set_ylabel("Tỷ lệ lỗi 4xx + 5xx (%)")
-    ax.set_title("NASA 07/1995 — tỷ lệ lỗi theo giờ và giờ lỗi tăng đột biến", pad=18)
-    vs.subtitle(ax, f"{len(nasa)} giờ có request; {len(spikes)} giờ đột biến; z-score tính trong cùng nguồn (Spark SQL)")
+    ax.yaxis.set_major_formatter(vs.vn_formatter(1, " %"))
+    ax.set_xlabel("Thời gian theo giờ UTC")
+    ax.set_ylabel("Tỷ lệ lỗi 4xx và 5xx, %")
+    ax.set_title("NASA 07/1995, tỷ lệ lỗi theo giờ và giờ lỗi tăng đột biến", pad=18)
+    vs.subtitle(ax, f"{len(nasa)} giờ có request, {len(spikes)} giờ đột biến, z score tính trong cùng nguồn bằng Spark SQL")
     ax.legend(loc="upper left")
     vs.save(fig, out, "errors_hourly_nasa.png")
 
@@ -67,19 +67,19 @@ def fig_status_by_source(summary: pd.DataFrame, out: Path) -> None:
     xs = range(len(STATUS_CLASSES))
     for i, src in enumerate(share.index):
         pos = [x + (i - 0.5) * width for x in xs]
-        bars = ax.bar(pos, share.loc[src], width, label=f"{SOURCE_NAMES.get(src, src)} ({summary.loc[src, 'requests']:,} request)",
+        bars = ax.bar(pos, share.loc[src], width, label=f"{SOURCE_NAMES.get(src, src)}, {vs.vn(summary.loc[src, 'requests'])} request",
                       **vs.bar_kwargs(SOURCE_COLORS.get(src, vs.SERIES[i])))
         for bar, v in zip(bars, share.loc[src]):
-            ax.annotate(f"{v:.2f}%" if v >= 0.1 else f"{v:.3f}%", (bar.get_x() + bar.get_width() / 2, bar.get_height()),
+            ax.annotate(f"{vs.vn(v, 2)} %" if v >= 0.1 else f"{vs.vn(v, 3)} %", (bar.get_x() + bar.get_width() / 2, bar.get_height()),
                         xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8, color=vs.INK_2)
     ax.set_xticks(list(xs), STATUS_CLASSES)
     ax.set_yscale("log")
-    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}%"))
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",") + " %"))
     ax.set_xlabel("Nhóm mã trạng thái HTTP")
-    ax.set_ylabel("Tỷ lệ request (%, thang log)")
+    ax.set_ylabel("Tỷ lệ request, %, thang log")
     ax.set_title("Phân bố nhóm mã trạng thái theo nguồn log", pad=18)
-    rates = ", ".join(f"{SOURCE_NAMES.get(s, s)} {summary.loc[s, 'error_rate']:.2%}" for s in summary.index)
-    vs.subtitle(ax, f"Tỷ lệ lỗi 4xx + 5xx: {rates}")
+    rates = ", ".join(f"{SOURCE_NAMES.get(s, s)} {vs.pct(summary.loc[s, 'error_rate'], 2)}" for s in summary.index)
+    vs.subtitle(ax, f"Tỷ lệ lỗi 4xx và 5xx, {rates}")
     ax.legend(loc="upper right")
     vs.save(fig, out, "errors_status_by_source.png")
 
@@ -96,21 +96,22 @@ def fig_by_label_sim(by_label: pd.DataFrame, out: Path) -> None:
         vals = by_label[col] * 100
         ax.barh(list(ys), vals, height=0.6, **{**vs.bar_kwargs(vs.NEUTRAL), "color": colors})
         for y, v in zip(ys, vals):
-            ax.annotate(f"{v:.1f}%", (v, y), xytext=(3, 0), textcoords="offset points",
+            ax.annotate(f"{vs.vn(v, 1)} %", (v, y), xytext=(3, 0), textcoords="offset points",
                         va="center", fontsize=8, color=vs.INK_2)
         ax.set_xlim(0, 125)
         ax.set_xticks([0, 50, 100])
-        ax.xaxis.set_major_formatter(PercentFormatter(decimals=0))
-        ax.set_xlabel(f"{title} (% request)")
+        ax.xaxis.set_major_formatter(vs.vn_formatter(0, " %"))
+        ax.set_xlabel(f"{title}, % request")
         ax.grid(axis="y", visible=False)
-    axes[0].set_yticks(list(ys), [f"{l} ({by_label.loc[l, 'requests']:,})" for l in by_label.index])
+    axes[0].set_yticks(list(ys), [f"{l}, {vs.vn(by_label.loc[l, 'requests'])}" for l in by_label.index])
     axes[0].invert_yaxis()
-    fig.suptitle("Log mô phỏng — tỷ lệ lỗi theo kiểu tấn công", x=0.01, ha="left",
+    fig.suptitle("Log mô phỏng, tỷ lệ lỗi theo kiểu tấn công", x=0.01, ha="left",
                  fontsize=12, fontweight="semibold", color=vs.INK)
-    fig.text(0.01, 0.9, "Nhãn anomaly_label (normal = không tấn công); trong ngoặc: số request",
+    fig.text(0.01, 0.9, "Theo nhãn anomaly_label, normal là không tấn công, số sau tên nhãn là số request",
              color=vs.INK_2, fontsize=9)
     # Khong dung vs.save: tieu de dai dat tren axes[0] lam tight_layout noi rong khe giua cac panel.
     fig.tight_layout(rect=(0, 0, 1, 0.9))
+    vs.finalize(fig)
     path = out / "errors_by_label_sim.png"
     fig.savefig(path, dpi=160)
     plt.close(fig)

@@ -1,6 +1,6 @@
 # Bảng số liệu nguồn cho báo cáo nhóm
 
-Lập ở phiên 04 lượt A, ngày 05/12/2026. Mọi con số báo cáo dùng phải nằm trong bảng này, đúng giá trị
+Lập ở phiên 04 lượt A, ngày 05/12/2026, cập nhật lượt A2 cùng ngày với mục I mới. Mọi con số báo cáo dùng phải nằm trong bảng này, đúng giá trị
 ở cột "Giá trị". Cột "Khóa" là đường dẫn trong file JSON (dấu chấm phân cấp) hoặc cột/dòng của CSV.
 Số ghi theo kiểu Việt Nam: dấu chấm phân cách hàng nghìn, dấu phẩy thập phân. Số có ghi "tính từ" là
 phép tính đơn giản trên các khóa nêu cùng dòng, lượt C kiểm lại bằng máy tính.
@@ -194,21 +194,44 @@ Ghi chú H7: 555.314.411 byte là dung lượng thư mục `bronze/demo_sim`, c�
 theo MiB. Khi viết dùng một cách thống nhất, đề xuất dùng MB theo C13 cho bảng HDFS và tỷ số 6,85 lần cho
 mục hiệu năng.
 
-## I. Phát hiện thời gian thực
+## I. Phát hiện thời gian thực bằng mô hình KMeans và CBLOF
+
+Ba bài kiểm thử chạy lượt A2 ngày 05/12/2026 bằng `scripts/run_realtime_model_check.py`, script này gọi
+`scripts/verify_realtime.py --detector model`, chạy lần lượt ddos, scan, none, mỗi bài chạy đúng một lần.
+Stream dùng model `data/gold/models/kmeans_core` và ngưỡng θ 7,4929 như bản lô. Log đầy đủ ở
+`data/logs/realtime_model_<kiểu>.log`, không commit. Bài traffic thường không đạt và được giữ nguyên kết quả.
 
 | # | Đại lượng | Giá trị | File nguồn | Khóa |
 |---|---|---|---|---|
-| I1 | Bộ phát hiện dùng trong ba bài kiểm thử | luật dự phòng, không phải KMeans | R/realtime_ddos.json, R/realtime_scan.json, R/realtime_normal.json | detector = rule_fallback |
-| I2 | DDoS: độ trễ từ lúc tấn công tới khi có cảnh báo | 18,33 giây | R/realtime_ddos.json | latency_seconds |
-| I3 | DDoS: số IP tấn công / bản ghi tấn công / bản ghi thường | 21 / 893 / 159 | R/realtime_ddos.json | manifest.attack_ips, attack_records, normal_records |
-| I4 | DDoS: document cảnh báo trước và sau khi khởi động lại | 105 và 105 | R/realtime_ddos.json | alert_documents_before_restart, after |
-| I5 | DDoS: lịch sử luật Kibana trước và sau | 0 và 1 | R/realtime_ddos.json | history_before, history_after |
-| I6 | Scan: độ trễ | 12,3 giây | R/realtime_scan.json | latency_seconds = 12,295 |
-| I7 | Scan: số IP / bản ghi tấn công / bản ghi thường | 1 / 30 / 159 | R/realtime_scan.json | manifest |
-| I8 | Scan: document cảnh báo trước và sau khởi động lại | 5 và 5 | R/realtime_scan.json | alert_documents_before_restart, after |
-| I9 | Traffic thường: thời lượng / bản ghi / cảnh báo sai | 180 giây / 352 / 0 | R/realtime_normal.json | duration_seconds, normal_records, false_positive_alerts |
-| I10 | Kiểm thử nhánh model trên streaming | đạt, 279 cửa sổ, index riêng, dữ liệu thử | R/model_streaming_verification.json | toàn file |
-| I11 | Lượt chạy của luật Kibana trong bài DDoS | thành công, 121 ms | R/realtime_ddos.json | rule_execution_status |
+| I1 | Bộ phát hiện và ngày chạy của ba bài | KMeans và CBLOF, 05/12/2026 | R/realtime_model_ddos.json, R/realtime_model_scan.json, R/realtime_model_none.json | detector = kmeans_cblof, run_date, es_counts.detectors_seen |
+| I2 | DDoS: độ trễ từ lúc tấn công tới khi có cảnh báo | 14,4 giây | R/realtime_model_ddos.json | verify_result.latency_seconds = 14,389 |
+| I3 | DDoS: số IP tấn công / bản ghi tấn công / bản ghi thường | 21 / 893 / 159 | R/realtime_model_ddos.json | manifest.attack_ips, attack_records, normal_records |
+| I4 | DDoS: cửa sổ bị cảnh báo / IP tấn công bị cảnh báo / cửa sổ báo nhầm | 105 / 21 trên 21 / 0 | R/realtime_model_ddos.json | es_counts.alert_windows_total, attack_ips_alerted, false_positive_windows |
+| I5 | DDoS: document cảnh báo trước và sau khi khởi động lại stream | 105 và 105 | R/realtime_model_ddos.json | verify_result.alert_documents_before_restart, after |
+| I6 | Scan: độ trễ | 16,4 giây | R/realtime_model_scan.json | verify_result.latency_seconds = 16,392 |
+| I7 | Scan: số IP / bản ghi tấn công / bản ghi thường | 1 / 30 / 159 | R/realtime_model_scan.json | manifest |
+| I8 | Scan: cửa sổ bị cảnh báo / IP bị cảnh báo / báo nhầm / document trước và sau khởi động lại | 5 / 1 trên 1 / 0 / 5 và 5 | R/realtime_model_scan.json | es_counts, verify_result |
+| I9 | Traffic thường: thời lượng / bản ghi / kết quả | 180 giây / 346 / không đạt, 5 cửa sổ báo nhầm, giới hạn của bài là 2 | R/realtime_model_none.json | tính từ manifest.started_at, ended_at; manifest.normal_records; passed = false, error_tail, es_counts.false_positive_windows |
+| I10 | Traffic thường: chi tiết báo nhầm | 1 IP, 5 cửa sổ trượt chồng lên nhau, mỗi cửa sổ 3 đến 4 request, tỷ lệ 5xx 0,5 đến 0,67, điểm 7,53 và 10,76 so với ngưỡng 7,49, mức nghiêm trọng thấp | R/realtime_model_none.json | es_counts.false_positive_ips, false_positive_details |
+| I11 | Cửa sổ đặc trưng stream ghi vào Elasticsearch trong mỗi bài, ddos / scan / thường | 200 / 99 / 255 | R/realtime_model_*.json | es_counts.feature_windows |
+| I12 | Luật Kibana: lịch sử tăng một mục mỗi bài đạt, lượt chạy thành công | ddos 13 lên 14, 404 ms; scan 14 lên 15, 497 ms | R/realtime_model_ddos.json, R/realtime_model_scan.json | verify_result.history_before, history_after, rule_execution_status |
+| I13 | Kiểm thử chức năng nhánh model trên streaming | đạt, 279 cửa sổ, index riêng, dữ liệu thử | R/model_streaming_verification.json | toàn file |
+
+Lý do báo nhầm I10: cửa sổ 5 phút trượt mỗi 1 phút nên một nhóm request lỗi nằm trong tối đa 5 cửa sổ, và
+ngưỡng θ được chọn trên cửa sổ cố định của dữ liệu lô, chưa hiệu chỉnh cho cửa sổ trượt ít request. Đây là
+hạn chế đưa vào mục 4.2, không phải lỗi hạ tầng nên không chạy lại.
+
+## I'. Kiểm thử thời gian thực cũ bằng luật dự phòng, ngày 13/10/2026
+
+Chạy trước khi model được bàn giao. Chỉ dùng làm số so sánh phụ, ghi rõ là luật dự phòng.
+
+| # | Đại lượng | Giá trị | File nguồn | Khóa |
+|---|---|---|---|---|
+| IR1 | Bộ phát hiện | luật dự phòng, không phải KMeans | R/realtime_ddos.json, R/realtime_scan.json, R/realtime_normal.json | detector = rule_fallback |
+| IR2 | DDoS: độ trễ | 18,33 giây | R/realtime_ddos.json | latency_seconds |
+| IR3 | DDoS: document cảnh báo trước và sau khởi động lại | 105 và 105 | R/realtime_ddos.json | alert_documents_before_restart, after |
+| IR4 | Scan: độ trễ | 12,3 giây | R/realtime_scan.json | latency_seconds = 12,295 |
+| IR5 | Traffic thường: thời lượng / bản ghi / cảnh báo sai | 180 giây / 352 / 0 | R/realtime_normal.json | duration_seconds, normal_records, false_positive_alerts |
 
 ## J. Elasticsearch và Kibana
 
@@ -250,3 +273,4 @@ của lần export chính thức 05/12. Bản trước là số của lần expo
 | 4 lõi worker | Cấu hình cũ, máy demo dùng 2 lõi theo K1 |
 | 61.643 dòng trong hdfs_verification.json | Lần kiểm thử HDFS tháng 10 với bộ dữ liệu nhỏ, không phải bộ dữ liệu chính |
 | Số IP khác nhau 81.919 trên dashboard Kibana | Chỉ có trong ảnh chụp, là số xấp xỉ của Elasticsearch, lệch với A12 |
+| Số I1 đến I11 cũ của luật dự phòng khi trình bày như kết quả chính | Thay bằng kết quả mô hình ở mục I, số cũ chỉ dùng ở mục I' |

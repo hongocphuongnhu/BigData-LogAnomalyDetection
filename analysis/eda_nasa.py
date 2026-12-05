@@ -27,7 +27,8 @@ DEFAULT_OUT = REPO_ROOT / "data" / "reports" / "figures"
 
 COLUMNS = ["event_time", "ip", "path", "status_code", "bytes_out"]
 STATUS_CLASSES = ["2xx", "3xx", "4xx", "5xx"]
-COMPACT = FuncFormatter(lambda v, _: f"{v / 1000:.0f}K" if abs(v) >= 1000 else f"{v:.0f}")
+# :g thay cho :.0f de tick 2500 hien 2,5K chu khong lam tron thanh 2K.
+COMPACT = FuncFormatter(lambda v, _: f"{v / 1000:g}K".replace(".", ",") if abs(v) >= 1000 else f"{v:.0f}")
 
 
 def load(silver: Path) -> pd.DataFrame:
@@ -46,7 +47,7 @@ def hbar(ax, series: pd.Series, title: str, sub: str, xlabel: str) -> None:
     vs.subtitle(ax, sub)
     top = series.max()
     for i, v in enumerate(series.values):
-        ax.text(v + top * 0.01, i, f"{v:,}", va="center", fontsize=8, color=vs.INK_2)
+        ax.text(v + top * 0.01, i, vs.vn(v), va="center", fontsize=8, color=vs.INK_2)
     ax.set_xlim(0, top * 1.15)
 
 
@@ -78,24 +79,24 @@ def main(argv=None) -> None:
         ax.yaxis.set_major_formatter(COMPACT)
         ax.set_ylim(bottom=0)
         ax.set_ylabel(cls, rotation=0, ha="right", va="center", color=vs.INK)
-        ax.text(1.0, 0.85, f"tổng {int(hourly[cls].sum()):,}", transform=ax.transAxes,
+        ax.text(1.0, 0.85, f"tổng {vs.vn(int(hourly[cls].sum()))}", transform=ax.transAxes,
                 ha="right", fontsize=8, color=vs.INK_2)
     peak = hourly["2xx"].idxmax()
     axes[0].annotate(
-        f"Đỉnh {int(hourly['2xx'].max()):,} req/giờ\n{peak:%d/%m %H:%M} — phóng tàu STS-70",
+        f"Đỉnh {vs.vn(int(hourly['2xx'].max()))} request mỗi giờ\n{peak:%d/%m}, {peak.hour} giờ, phóng tàu STS 70",
         xy=(peak, hourly["2xx"].max()), xytext=(25, -8), textcoords="offset points",
         fontsize=8, color=vs.INK_2, va="top",
         arrowprops={"arrowstyle": "-", "color": vs.MUTED, "linewidth": 0.8},
     )
     peak5 = hourly["5xx"].idxmax()
     axes[3].annotate(
-        f"{int(hourly['5xx'].max())} lỗi 5xx lúc {peak5:%d/%m %H:%M}\n(cảnh báo #1 của mô hình: host 163.205.1.45)",
+        f"{int(hourly['5xx'].max())} lỗi 5xx lúc {peak5:%d/%m}, {peak5.hour} giờ\ncảnh báo đứng đầu của mô hình, host 163.205.1.45",
         xy=(peak5, hourly["5xx"].max()), xytext=(25, -4), textcoords="offset points",
         fontsize=8, color=vs.INK_2, va="top",
         arrowprops={"arrowstyle": "-", "color": vs.MUTED, "linewidth": 0.8},
     )
-    axes[0].set_title("NASA 07/1995 — số request mỗi giờ theo nhóm status", pad=18)
-    vs.subtitle(axes[0], "Mỗi nhóm một trục y riêng để thấy được 4xx/5xx; giờ UTC")
+    axes[0].set_title("NASA 07/1995, số request mỗi giờ theo nhóm mã trạng thái", pad=18)
+    vs.subtitle(axes[0], "Mỗi nhóm một trục y riêng để thấy được 4xx và 5xx, giờ UTC")
     vs.save(fig, args.out, "nasa_requests_per_hour.png")
 
     # 2. Phan bo status code (log scale vi 200 ap dao)
@@ -107,23 +108,23 @@ def main(argv=None) -> None:
     ax.set_yscale("log")
     ax.grid(axis="x", visible=False)
     for xi, v in zip(x, status.values):
-        ax.text(xi, v * 1.15, f"{v:,}", ha="center", fontsize=8, color=vs.INK_2)
-    ax.set_xlabel("Status code")
-    ax.set_ylabel("Số request (thang log)")
-    ax.set_title("Phân bố status code", pad=18)
-    vs.subtitle(ax, f"{len(df):,} request; lỗi 4xx/5xx chiếm {(df['status_code'] >= 400).mean():.2%}")
+        ax.text(xi, v * 1.15, vs.vn(v), ha="center", fontsize=8, color=vs.INK_2)
+    ax.set_xlabel("Mã trạng thái")
+    ax.set_ylabel("Số request, thang log")
+    ax.set_title("Phân bố mã trạng thái", pad=18)
+    vs.subtitle(ax, f"{vs.vn(len(df))} request, lỗi 4xx và 5xx chiếm {vs.pct((df['status_code'] >= 400).mean(), 2)}")
     vs.save(fig, args.out, "nasa_status_distribution.png")
 
     # 3. Top 20 host theo so request
     fig, ax = plt.subplots(figsize=(9, 6.5))
     hbar(ax, df["ip"].value_counts().head(20), "Top 20 host theo số request",
-         "Nhiều host là proxy của nhà mạng (prodigy, aol) — một host đại diện nhiều người dùng", "Số request")
+         "Nhiều host là proxy của nhà mạng như prodigy, aol, một host đại diện nhiều người dùng", "Số request")
     vs.save(fig, args.out, "nasa_top_hosts.png")
 
     # 4. Top 15 path tra ve 404
     fig, ax = plt.subplots(figsize=(10, 6))
     hbar(ax, df.loc[df["status_code"] == 404, "path"].value_counts().head(15), "Top 15 path trả về 404",
-         "Link hỏng lặp lại nhiều lần — nguồn chính của lỗi 4xx", "Số request")
+         "Link hỏng lặp lại nhiều lần, là nguồn chính của lỗi 4xx", "Số request")
     vs.save(fig, args.out, "nasa_top_404_paths.png")
 
     # 5. Histogram kich thuoc response (log10), bo cac response rong
@@ -133,10 +134,10 @@ def main(argv=None) -> None:
     ax.set_xticks(range(1, 8), ["10 B", "100 B", "1 KB", "10 KB", "100 KB", "1 MB", "10 MB"])
     ax.yaxis.set_major_formatter(COMPACT)
     ax.grid(axis="x", visible=False)
-    ax.set_xlabel("Kích thước response (thang log)")
+    ax.set_xlabel("Kích thước response, thang log")
     ax.set_ylabel("Số request")
     ax.set_title("Phân bố kích thước response", pad=18)
-    vs.subtitle(ax, f"Bỏ {int((df['bytes_out'] == 0).sum()):,} response rỗng (304/302, thiếu bytes)")
+    vs.subtitle(ax, f"Bỏ {vs.vn(int((df['bytes_out'] == 0).sum()))} response rỗng, gồm mã 304, 302 và dòng thiếu bytes")
     vs.save(fig, args.out, "nasa_bytes_histogram.png")
 
     # 6. So request moi host - duoi dai (co so cho phat hien bat thuong theo host)
@@ -146,10 +147,10 @@ def main(argv=None) -> None:
     ax.hist(per_host, bins=bins, color=vs.SERIES[0], edgecolor=vs.SURFACE, linewidth=0.5, log=True)
     ax.set_xscale("log")
     ax.grid(axis="x", visible=False)
-    ax.set_xlabel("Số request của một host trong tháng (thang log)")
-    ax.set_ylabel("Số host (thang log)")
+    ax.set_xlabel("Số request của một host trong tháng, thang log")
+    ax.set_ylabel("Số host, thang log")
     ax.set_title("Phân bố số request mỗi host", pad=18)
-    vs.subtitle(ax, f"{len(per_host):,} host; trung vị {per_host.median():.0f}, lớn nhất {per_host.max():,} — đuôi rất dài")
+    vs.subtitle(ax, f"{vs.vn(len(per_host))} host, trung vị {per_host.median():.0f}, lớn nhất {vs.vn(per_host.max())}, đuôi phân bố rất dài")
     vs.save(fig, args.out, "nasa_requests_per_host.png")
 
     print(
