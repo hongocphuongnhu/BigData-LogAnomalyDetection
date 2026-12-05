@@ -1,0 +1,156 @@
+{
+  "generated_at": "2026-12-05T09:42:26+00:00",
+  "inputs": {
+    "nasa": "hdfs://namenode:9000/lake/silver/nasa_access",
+    "sim": "hdfs://namenode:9000/lake/silver/demo_sim"
+  },
+  "gold_out": "hdfs://namenode:9000/lake/gold/error_stats",
+  "spike_rule": {
+    "z_score_min": 3.0,
+    "requests_min": 50,
+    "z_score": "(error_rate - AVG) / STDDEV_SAMP trong cung source"
+  },
+  "status_summary": {
+    "nasa": {
+      "source": "nasa",
+      "requests": 1891709,
+      "status_2xx": 1701534,
+      "status_3xx": 179200,
+      "status_4xx": 10899,
+      "status_5xx": 76,
+      "error_rate": 0.005801632280652045
+    },
+    "sim": {
+      "source": "sim",
+      "requests": 1065283,
+      "status_2xx": 932824,
+      "status_3xx": 30725,
+      "status_4xx": 74689,
+      "status_5xx": 27045,
+      "error_rate": 0.0954995057651347
+    }
+  },
+  "overall_error_rate": {
+    "nasa": 0.005801632280652045,
+    "sim": 0.0954995057651347
+  },
+  "hours": {
+    "nasa": 662,
+    "sim": 25
+  },
+  "spike_hours": {
+    "nasa": [
+      {
+        "hour": "1995-07-24T07:00:00",
+        "requests": 947,
+        "errors_4xx": 29,
+        "errors_5xx": 0,
+        "error_rate": 0.030623020063357972,
+        "z_score": 6.649028822436423
+      },
+      {
+        "hour": "1995-07-23T07:00:00",
+        "requests": 915,
+        "errors_4xx": 27,
+        "errors_5xx": 0,
+        "error_rate": 0.029508196721311476,
+        "z_score": 6.34948500772333
+      },
+      {
+        "hour": "1995-07-11T05:00:00",
+        "requests": 1536,
+        "errors_4xx": 36,
+        "errors_5xx": 0,
+        "error_rate": 0.0234375,
+        "z_score": 4.718338990875696
+      },
+      {
+        "hour": "1995-07-09T08:00:00",
+        "requests": 770,
+        "errors_4xx": 16,
+        "errors_5xx": 0,
+        "error_rate": 0.02077922077922078,
+        "z_score": 4.004081342750899
+      },
+      {
+        "hour": "1995-07-09T06:00:00",
+        "requests": 1234,
+        "errors_4xx": 25,
+        "errors_5xx": 0,
+        "error_rate": 0.02025931928687196,
+        "z_score": 3.8643881102721873
+      },
+      {
+        "hour": "1995-07-18T19:00:00",
+        "requests": 5431,
+        "errors_4xx": 102,
+        "errors_5xx": 5,
+        "error_rate": 0.01970171239182471,
+        "z_score": 3.714563747834492
+      },
+      {
+        "hour": "1995-07-06T05:00:00",
+        "requests": 1948,
+        "errors_4xx": 38,
+        "errors_5xx": 0,
+        "error_rate": 0.019507186858316223,
+        "z_score": 3.6622963453066015
+      },
+      {
+        "hour": "1995-07-24T08:00:00",
+        "requests": 802,
+        "errors_4xx": 15,
+        "errors_5xx": 0,
+        "error_rate": 0.018703241895261846,
+        "z_score": 3.4462829807042654
+      },
+      {
+        "hour": "1995-07-08T06:00:00",
+        "requests": 1279,
+        "errors_4xx": 22,
+        "errors_5xx": 0,
+        "error_rate": 0.017200938232994525,
+        "z_score": 3.0426264076126732
+      }
+    ],
+    "sim": []
+  },
+  "spike_count": {
+    "nasa": 9,
+    "sim": 0
+  },
+  "sql_vs_dataframe_equal": true,
+  "sql_vs_dataframe": {
+    "rows_sql": 687,
+    "rows_dataframe": 687,
+    "only_in_sql": 0,
+    "only_in_dataframe": 0,
+    "equal": true
+  },
+  "rdd_vs_sql_equal": true,
+  "rdd_vs_sql": {
+    "status_codes": 7,
+    "total_rdd": 1891709,
+    "total_sql": 1891709,
+    "mismatched_codes": [],
+    "counts": {
+      "200": 1701534,
+      "302": 46573,
+      "304": 132627,
+      "403": 54,
+      "404": 10845,
+      "500": 62,
+      "501": 14
+    },
+    "equal": true
+  },
+  "sql": {
+    "status_summary": "SELECT source,\n       COUNT(*)                                                   AS requests,\n       SUM(CASE WHEN status_code BETWEEN 200 AND 299 THEN 1 ELSE 0 END) AS status_2xx,\n       SUM(CASE WHEN status_code BETWEEN 300 AND 399 THEN 1 ELSE 0 END) AS status_3xx,\n       SUM(CASE WHEN status_code BETWEEN 400 AND 499 THEN 1 ELSE 0 END) AS status_4xx,\n       SUM(CASE WHEN status_code >= 500 THEN 1 ELSE 0 END)              AS status_5xx,\n       SUM(CASE WHEN status_code >= 400 THEN 1 ELSE 0 END) / COUNT(*)   AS error_rate\nFROM logs_all\nGROUP BY source\nORDER BY source",
+    "hourly_errors": "WITH hourly AS (\n    SELECT source,\n           date_trunc('hour', event_time)                                   AS hour_ts,\n           COUNT(*)                                                         AS requests,\n           SUM(CASE WHEN status_code BETWEEN 400 AND 499 THEN 1 ELSE 0 END) AS errors_4xx,\n           SUM(CASE WHEN status_code >= 500 THEN 1 ELSE 0 END)              AS errors_5xx\n    FROM logs_all\n    GROUP BY source, date_trunc('hour', event_time)\n),\nrated AS (\n    SELECT *, (errors_4xx + errors_5xx) / requests AS error_rate\n    FROM hourly\n),\nscored AS (\n    SELECT *,\n           (error_rate - AVG(error_rate) OVER w) / STDDEV(error_rate) OVER w AS z_score\n    FROM rated\n    WINDOW w AS (PARTITION BY source)\n)\nSELECT *, (z_score >= 3.0 AND requests >= 50) AS is_spike\nFROM scored\nORDER BY source, hour_ts",
+    "top_404_paths": "SELECT source, rank, path, hits\nFROM (\n    SELECT source, path, COUNT(*) AS hits,\n           ROW_NUMBER() OVER (PARTITION BY source ORDER BY COUNT(*) DESC, path) AS rank\n    FROM logs_all\n    WHERE status_code = 404\n    GROUP BY source, path\n)\nWHERE rank <= 10\nORDER BY source, rank",
+    "top_error_ips": "SELECT source, rank, ip, requests, errors, error_rate\nFROM (\n    SELECT source, ip,\n           COUNT(*)                                            AS requests,\n           SUM(CASE WHEN status_code >= 400 THEN 1 ELSE 0 END) AS errors,\n           SUM(CASE WHEN status_code >= 400 THEN 1 ELSE 0 END) / COUNT(*) AS error_rate,\n           ROW_NUMBER() OVER (PARTITION BY source\n                              ORDER BY SUM(CASE WHEN status_code >= 400 THEN 1 ELSE 0 END) DESC, ip) AS rank\n    FROM logs_all\n    GROUP BY source, ip\n)\nWHERE rank <= 10\nORDER BY source, rank",
+    "top_5xx_paths": "SELECT source, rank, path, hits\nFROM (\n    SELECT source, path, COUNT(*) AS hits,\n           ROW_NUMBER() OVER (PARTITION BY source ORDER BY COUNT(*) DESC, path) AS rank\n    FROM logs_all\n    WHERE status_code >= 500\n    GROUP BY source, path\n)\nWHERE rank <= 10\nORDER BY source, rank",
+    "by_label": "SELECT coalesce(anomaly_label, 'normal')                                 AS label,\n       COUNT(*)                                                          AS requests,\n       COUNT(DISTINCT ip)                                                AS ips,\n       AVG(CASE WHEN status_code BETWEEN 400 AND 499 THEN 1 ELSE 0 END)  AS rate_4xx,\n       AVG(CASE WHEN status_code = 401 THEN 1 ELSE 0 END)                AS rate_401,\n       AVG(CASE WHEN status_code >= 500 THEN 1 ELSE 0 END)               AS rate_5xx,\n       AVG(CASE WHEN cache_status = 'MISS' THEN 1 ELSE 0 END)            AS cache_miss_rate,\n       AVG(latency_ms)                                                   AS avg_latency_ms\nFROM logs_sim\nGROUP BY coalesce(anomaly_label, 'normal')\nORDER BY requests DESC",
+    "status_count_nasa": "SELECT status_code, COUNT(*) AS n\nFROM logs_nasa\nGROUP BY status_code"
+  }
+}

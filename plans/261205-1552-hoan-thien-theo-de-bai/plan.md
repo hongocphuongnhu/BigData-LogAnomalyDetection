@@ -41,7 +41,7 @@ những chỗ giảng viên có thể hỏi vặn và trừ điểm, rồi đưa
 |---|---|---|---|---|---|
 | 01 | [phase-01-lam-sach-co-bang-chung.md](phase-01-lam-sach-co-bang-chung.md) | 05/12 | Bộ sinh chèn lỗi có kiểm soát; ingest chuẩn hóa, phân loại lỗi, bảng trước/sau, kiểm tra lại tập sạch | 1,5h | completed |
 | 02 | [phase-02-pipeline-tren-hdfs.md](phase-02-pipeline-tren-hdfs.md) | 05/12 | Chạy toàn bộ batch đọc/ghi trực tiếp `hdfs://`, export ES từ HDFS, ghi bằng chứng | 1,5h (gồm ~1h chờ job) | completed |
-| 03 | [phase-03-spark-sql-thong-ke-loi.md](phase-03-spark-sql-thong-ke-loi.md) | 05/12 | Spark SQL thống kê lỗi + giờ lỗi tăng đột biến; đối chứng DataFrame và RDD; đo JSON so với Parquet | 1,5h | pending |
+| 03 | [phase-03-spark-sql-thong-ke-loi.md](phase-03-spark-sql-thong-ke-loi.md) | 05/12 | Spark SQL thống kê lỗi + giờ lỗi tăng đột biến; đối chứng DataFrame và RDD; đo JSON so với Parquet | 1,5h | completed |
 | 04 | [phase-04-bao-cao-word.md](phase-04-bao-cao-word.md) | 06/12 | Cập nhật báo cáo nhóm theo cấu trúc bắt buộc, đưa số liệu mới, xuất Word | 2h | pending |
 | 05 | [phase-05-slide-demo-tong-duyet.md](phase-05-slide-demo-tong-duyet.md) | 06/12 | Slide, kịch bản demo, README; chạy thử demo; commit và đẩy lên GitHub | 1,5h | pending |
 

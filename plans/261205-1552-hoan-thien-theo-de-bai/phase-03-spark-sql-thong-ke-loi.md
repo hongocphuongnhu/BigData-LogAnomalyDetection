@@ -1,7 +1,7 @@
 ---
 phase: 3
 title: "Spark SQL thống kê lỗi, đối chứng DataFrame/RDD, đo JSON so với Parquet"
-status: pending
+status: completed
 priority: P1 (phần đo hiệu năng là P2)
 effort: 1.5h
 dependencies: [2]
@@ -110,16 +110,59 @@ thêm `--conf spark.hadoop.dfs.replication=1` vào `scripts/submit.sh` và `scri
 
 ## Tiêu chí đạt
 
-- [ ] `error_stats.json`: `sql_vs_dataframe_equal` = true, `rdd_vs_sql_equal` = true.
-- [ ] Tổng request bảng A bằng số dòng silver: NASA 1.891.709, mô phỏng 1.065.283.
-- [ ] Có ít nhất 3 hình mới trong `data/reports/figures/`. Hình có tiêu đề, nhãn trục, đơn vị.
-- [ ] Bảng Parquet tồn tại trên HDFS (`hdfs dfs -ls /lake/gold/error_stats`).
-- [ ] (P2) `benchmark.csv` có đủ 3 phép so sánh × 2 biến thể × 5 lần = 30 dòng.
-- [ ] `git status` không đổi model, metadata, metrics. Commit cục bộ.
+- [x] `error_stats.json`: `sql_vs_dataframe_equal` = true, `rdd_vs_sql_equal` = true.
+- [x] Tổng request bảng A bằng số dòng silver: NASA 1.891.709, mô phỏng 1.065.283.
+- [x] Có ít nhất 3 hình mới trong `data/reports/figures/`. Hình có tiêu đề, nhãn trục, đơn vị.
+- [x] Bảng Parquet tồn tại trên HDFS (`hdfs dfs -ls /lake/gold/error_stats`).
+- [x] (P2) `benchmark.csv` có đủ 3 phép so sánh × 2 biến thể × 5 lần = 30 dòng.
+- [x] `git status` không đổi model, metadata, metrics. Commit cục bộ.
 
 ## Kết quả bàn giao (điền khi xong)
 
-- Tỷ lệ lỗi tổng mỗi nguồn; số giờ đột biến và 3 giờ đột biến nổi bật nhất của NASA:
-- Kết quả đối chứng SQL/DataFrame/RDD:
-- (P2) Trung vị và tỷ số của từng phép so sánh:
-- Danh sách file kết quả và hình (để phiên 04 đưa vào báo cáo):
+Lệnh đã chạy (05/12): `MSYS_NO_PATHCONV=1 ./scripts/submit.sh error_analytics.py`,
+`python analysis/error_stats_figures.py`, rồi (đã `docker stop` 3 container news-*, đo xong `docker start` lại)
+`./scripts/submit.sh benchmark_storage.py` và `python analysis/benchmark_figure.py`. Log: `data/logs/error_analytics.log`,
+`data/logs/benchmark_storage.log`. Cả hai job đọc silver/bronze trực tiếp từ `hdfs://namenode:9000/lake/...`.
+`submit.sh` không cần thêm `dfs.replication`: ghi HDFS chạy bình thường.
+
+- **Tỷ lệ lỗi tổng** (bảng A, `status_summary`; tổng request khớp số silver chính thức):
+
+  | Nguồn | Request | 2xx | 3xx | 4xx | 5xx | Tỷ lệ lỗi (4xx + 5xx) |
+  |---|---|---|---|---|---|---|
+  | NASA | 1.891.709 | 1.701.534 | 179.200 | 10.899 | 76 | 0,58 % |
+  | Mô phỏng | 1.065.283 | 932.824 | 30.725 | 74.689 | 27.045 | 9,55 % |
+
+  **Giờ lỗi tăng đột biến** (bảng B, z ≥ 3 và ≥ 50 request; z tính trong cùng nguồn): NASA **9/662 giờ**,
+  mô phỏng 0/25 giờ (chỉ 25 giờ, và traffic thường đã có 6,3 % 4xx + 2,0 % 5xx nên các đợt tấn công không
+  đẩy tỷ lệ lỗi cả giờ lên tới z ≥ 3; phát hiện tấn công ở log mô phỏng là việc của KMeans cấp IP).
+  3 giờ nổi bật của NASA (giờ UTC; tỷ lệ trung bình 0,59 %):
+  1. 24/07/1995 07:00: 947 request, 29 lỗi 4xx, tỷ lệ 3,06 %, z = 6,65.
+  2. 23/07/1995 07:00: 915 request, 27 lỗi 4xx, tỷ lệ 2,95 %, z = 6,35.
+  3. 11/07/1995 05:00: 1.536 request, 36 lỗi 4xx, tỷ lệ 2,34 %, z = 4,72.
+
+  Bảng F (mô phỏng, theo nhãn): brute_force 99,7 % là 401; scan 91,5 % 4xx; ddos 25 % 4xx + 25 % 5xx,
+  latency trung bình 1.674 ms; sqli 18,2 % 5xx; mọi kiểu tấn công 100 % cache MISS (normal 28,5 %).
+- **Đối chứng:** `sql_vs_dataframe_equal` = true (bảng B: 687 dòng cả hai bản, 0 dòng khác nhau theo
+  `exceptAll` hai chiều sau khi làm tròn 9 chữ số). `rdd_vs_sql_equal` = true (NASA 7 mã trạng thái, tổng
+  1.891.709, khớp từng mã: 200 1.701.534; 302 46.573; 304 132.627; 403 54; 404 10.845; 500 62; 501 14).
+- **(P2) Benchmark** (1.065.283 dòng mô phỏng trên HDFS, 1 worker 2 lõi 2 GB, 1 lần khởi động + 5 lần đo,
+  luân phiên thứ tự, không cache; hai biến thể của mỗi phép cho cùng kết quả):
+
+  | Phép so sánh | Biến thể (trung vị) | Tỷ số chậm/nhanh |
+  |---|---|---|
+  | Định dạng | JSONL bronze 2,42 s / Parquet silver 0,47 s | ×5,10 |
+  | API | Spark SQL 0,42 s / DataFrame API 0,41 s | ×1,02 (coi như bằng nhau: cùng Catalyst) |
+  | Lọc 1 giờ | partition `dt/hour` 0,24 s / lọc theo `event_time` 0,33 s | ×1,37 |
+
+  Dung lượng trên HDFS: bronze JSONL 555,3 MB (555.314.411 byte) / silver Parquet 81,0 MB (81.022.214 byte),
+  gấp 6,85 lần. Lọc theo `event_time` vẫn được Parquet bỏ row group nhờ min/max, nhưng phải liệt kê và đọc
+  footer mọi file, nên chênh lệch nhỏ. Số đo chỉ mang tính minh họa (đã ghi trong `benchmark_summary.json`).
+- **File kết quả và hình** (cho phiên 04):
+  - `data/reports/error_stats.json`: nguyên văn 7 câu SQL (khóa `sql`), kết quả đối chứng, giờ đột biến, tỷ lệ lỗi.
+  - `data/reports/error_stats/{status_summary,hourly_errors,top_404_paths,top_error_ips,top_5xx_paths,by_label}.csv`.
+  - Parquet trên HDFS: `/lake/gold/error_stats/<6 bảng trên>`.
+  - `data/reports/benchmark.csv` (30 dòng), `data/reports/benchmark_summary.json`.
+  - Hình: `data/reports/figures/errors_hourly_nasa.png`, `errors_status_by_source.png`,
+    `errors_by_label_sim.png`, `benchmark.png`.
+  - Code: `jobs/error_analytics.py`, `jobs/benchmark_storage.py`, `analysis/error_stats_figures.py`,
+    `analysis/benchmark_figure.py`.

@@ -1,0 +1,74 @@
+{
+  "generated_at": "2026-12-05T09:45:36+00:00",
+  "note": "Do tren 1 may, 1 worker Spark standalone, replication HDFS 1; chi mang tinh minh hoa, khong phai benchmark chuan. Bien the event_time_scan van duoc Parquet bo qua row group nho thong ke min/max, nhung phai liet ke va mo footer cua moi file o moi partition.",
+  "cluster": {
+    "master": "spark://spark-master:7077",
+    "default_parallelism": 2,
+    "executor_memory": "mac dinh",
+    "shuffle_partitions": "16"
+  },
+  "inputs": {
+    "bronze_jsonl": "hdfs://namenode:9000/lake/bronze/demo_sim",
+    "silver_parquet": "hdfs://namenode:9000/lake/silver/demo_sim"
+  },
+  "dataset_bytes": {
+    "bronze_jsonl": 555314411,
+    "silver_parquet": 81022214,
+    "ratio_bronze_over_silver": 6.85
+  },
+  "hdfs_layer_bytes_from_pipeline": {
+    "raw": 20676672,
+    "bronze": 587304364,
+    "silver": 114352930,
+    "gold": 41272088
+  },
+  "protocol": {
+    "warmup_runs": 1,
+    "measured_runs": 5,
+    "cache": "khong cache, clearCache moi lan",
+    "order": "luan phien thu tu hai bien the giua cac luot",
+    "timer": "time.perf_counter tu luc tao truy van toi khi collect xong"
+  },
+  "partition_filter": {
+    "dt": "2026-01-10",
+    "hour": "12",
+    "where_partition": "WHERE dt = '2026-01-10' AND hour = '12'",
+    "where_event_time": "WHERE event_time >= TIMESTAMP '2026-01-10 12:00:00' AND event_time < TIMESTAMP '2026-01-10 13:00:00'"
+  },
+  "sql": "SELECT date_trunc('hour', event_time) AS hour_ts,\n       CASE WHEN status_code >= 500 THEN '5xx'\n            WHEN status_code >= 400 THEN '4xx'\n            WHEN status_code >= 300 THEN '3xx'\n            ELSE '2xx' END                                    AS status_class,\n       COUNT(*)                                               AS requests,\n       SUM(CASE WHEN status_code >= 400 THEN 1 ELSE 0 END)    AS errors\nFROM {view}\n{where}\nGROUP BY 1, 2",
+  "comparisons": {
+    "format": {
+      "median_seconds": {
+        "bronze_jsonl": 2.4161,
+        "silver_parquet": 0.4736
+      },
+      "slower": "bronze_jsonl",
+      "faster": "silver_parquet",
+      "ratio_slow_over_fast": 5.102,
+      "results_equal": true,
+      "result_rows": 99
+    },
+    "api": {
+      "median_seconds": {
+        "spark_sql": 0.4203,
+        "dataframe_api": 0.4114
+      },
+      "slower": "spark_sql",
+      "faster": "dataframe_api",
+      "ratio_slow_over_fast": 1.022,
+      "results_equal": true,
+      "result_rows": 99
+    },
+    "partition_filter": {
+      "median_seconds": {
+        "partition_pruning": 0.2421,
+        "event_time_scan": 0.3322
+      },
+      "slower": "event_time_scan",
+      "faster": "partition_pruning",
+      "ratio_slow_over_fast": 1.372,
+      "results_equal": true,
+      "result_rows": 4
+    }
+  }
+}
