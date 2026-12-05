@@ -2,6 +2,24 @@
 // (Mau 4): Unicode co 13, gian dong 1,5, le tren 3,5 / duoi 3 / trai 3,5 / phai 2 cm, so trang giua cuoi trang.
 // Bia, header ten chuong, co chu tieu de/chu thich/muc luc lay theo bao cao mau cua nhom (DiepVien201.docx).
 // Muc luc, danh muc bang, danh muc hinh la field TOC; chay scripts/update_docx_fields.ps1 de Word dien so trang.
+//
+//   node scripts/build_bao_cao_nhom.cjs                      # doc/bao-cao-nhom.md -> doc/BaoCao_Nhom.docx
+//   node scripts/build_bao_cao_nhom.cjs thu.md thu.docx      # dung thu voi file md khac
+//
+// Cu phap md ma script hieu (moi dong mot khoi, dong trong bo qua, khoi <!-- --> dau file bi bo):
+//   ::cover  ::toc  ::lot  ::lof  ::abbr  ::refs          bia, muc luc, danh muc bang/hinh/chu viet tat, tai lieu
+//   ::sign Dong dau dam; Ten; _dong nghieng                  khoi ky ten lech phai, dau cham phay chi la dau tach
+//   #* Tieu de                                             tieu de phan dau (loi cam doan...) hoac chuong khong so
+//   # CHƯƠNG 1. ...   ## 1.1 ...   ### 1.1.1 ...            chuong (section rieng, header ten chuong) va muc
+//   - y                                                     danh sach, Word ve ky hieu cham tron
+//   $$ cong thuc || (2.1)                                   dong cong thuc, style CongThuc (vung ngoai le 1)
+//   ```sql ... ```                                          khoi Spark SQL nguyen van, style SqlCode (vung ngoai le 2)
+//   ![Hình 3.1. Chu thich](images/x.png)                    hinh va chu thich duoi hinh
+//   TABLE Bảng 3.1. Chu thich  roi cac dong | a | b |        bang; o nhieu y viet <br>, y bat dau "- " thanh cham tron
+//   [@key] hoac [@a; @b]                                    trich dan, in ra [1], [2]
+//   [[...]]                                                 o can dien, to vang (khong duoc con khi nop)
+// Muc tai lieu tham khao dung style TaiLieu (vung ngoai le 3). scripts/check_report_style.py bo qua
+// dung ba style CongThuc, SqlCode, TaiLieu khi quet dau cau.
 const fs = require('fs');
 const path = require('path');
 const tools = path.resolve(__dirname, '../data/raw/tools/node_modules');
@@ -15,8 +33,13 @@ const sharp = require(path.join(tools, 'sharp'));
 
 const root = path.resolve(__dirname, '..');
 const docDir = path.join(root, 'doc');
-const SOURCE = path.join(docDir, 'bao-cao-nhom.md');
-const OUTPUT = path.join(docDir, 'BaoCao_Nhom.docx');
+const SOURCE = process.argv[2] ? path.resolve(process.argv[2]) : path.join(docDir, 'bao-cao-nhom.md');
+const OUTPUT = process.argv[3] ? path.resolve(process.argv[3]) : path.join(docDir, 'BaoCao_Nhom.docx');
+// Ten style cua ba vung ngoai le quy tac dau cau; check_report_style.py dung dung cac ten nay.
+const STYLE_EQUATION = 'CongThuc';
+const STYLE_SQL = 'SqlCode';
+const STYLE_REF = 'TaiLieu';
+const BULLET = '\u2022';
 
 const cm = value => Math.round(value * 567);
 const PAGE = { width: 11906, height: 16838 };
@@ -39,11 +62,11 @@ const REFS = [
   ['spark_clustering', ['Apache Software Foundation, ', { i: 'Spark 3.5.8 Documentation: Clustering' }, ', https://spark.apache.org/docs/3.5.8/ml-clustering.html' + ACCESSED]],
   ['spark_features', ['Apache Software Foundation, ', { i: 'Spark 3.5.8 Documentation: Extracting, transforming and selecting features' }, ', https://spark.apache.org/docs/3.5.8/ml-features.html' + ACCESSED]],
   ['spark_ss', ['Apache Software Foundation, ', { i: 'Spark 3.5.8 Documentation: Structured Streaming Programming Guide' }, ', https://spark.apache.org/docs/3.5.8/structured-streaming-programming-guide.html' + ACCESSED]],
-  ['armbrust2018', ['Armbrust M., Das T., Torres J., Yavuz B., Zhu S., Xin R., Ghodsi A., Stoica I., Zaharia M. (2018), "Structured Streaming: A declarative API for real-time applications in Apache Spark", ', { i: 'Proceedings of the 2018 International Conference on Management of Data (SIGMOD \'18)' }, ', pp. 601-613. DOI: 10.1145/3183713.3190664.']],
-  ['bahmani2012', ['Bahmani B., Moseley B., Vattani A., Kumar R., Vassilvitskii S. (2012), "Scalable k-means++", ', { i: 'Proceedings of the VLDB Endowment' }, ' 5 (7), pp. 622-633. DOI: 10.14778/2180912.2180915.']],
-  ['chandola2009', ['Chandola V., Banerjee A., Kumar V. (2009), "Anomaly detection: A survey", ', { i: 'ACM Computing Surveys' }, ' 41 (3), pp. 1-58. DOI: 10.1145/1541880.1541882.']],
+  ['armbrust2018', ['Armbrust M., Das T., Torres J., Yavuz B., Zhu S., Xin R., Ghodsi A., Stoica I., Zaharia M. (2018), ', { i: 'Structured Streaming: A declarative API for real-time applications in Apache Spark' }, ', Proceedings of the 2018 International Conference on Management of Data (SIGMOD \'18), pp. 601-613. DOI: 10.1145/3183713.3190664.']],
+  ['bahmani2012', ['Bahmani B., Moseley B., Vattani A., Kumar R., Vassilvitskii S. (2012), ', { i: 'Scalable k-means++' }, ', Proceedings of the VLDB Endowment 5 (7), pp. 622-633. DOI: 10.14778/2180912.2180915.']],
+  ['chandola2009', ['Chandola V., Banerjee A., Kumar V. (2009), ', { i: 'Anomaly detection: A survey' }, ', ACM Computing Surveys 41 (3), pp. 1-58. DOI: 10.1145/1541880.1541882.']],
   ['medallion', ['Databricks, ', { i: 'What is a medallion architecture?' }, ', https://www.databricks.com/glossary/medallion-architecture' + ACCESSED]],
-  ['davis2006', ['Davis J., Goadrich M. (2006), "The relationship between Precision-Recall and ROC curves", ', { i: 'Proceedings of the 23rd International Conference on Machine Learning (ICML \'06)' }, ', pp. 233-240. DOI: 10.1145/1143844.1143874.']],
+  ['davis2006', ['Davis J., Goadrich M. (2006), ', { i: 'The relationship between Precision-Recall and ROC curves' }, ', Proceedings of the 23rd International Conference on Machine Learning (ICML \'06), pp. 233-240. DOI: 10.1145/1143844.1143874.']],
   ['es_index', ['Elastic, ', { i: 'Elasticsearch Guide 8.19: Index API' }, ', https://www.elastic.co/guide/en/elasticsearch/reference/8.19/docs-index_.html' + ACCESSED]],
   ['es_keyword', ['Elastic, ', { i: 'Elasticsearch Guide 8.19: Keyword type family' }, ', https://www.elastic.co/guide/en/elasticsearch/reference/8.19/keyword.html' + ACCESSED]],
   ['es_mapping', ['Elastic, ', { i: 'Elasticsearch Guide 8.19: Mapping' }, ', https://www.elastic.co/guide/en/elasticsearch/reference/8.19/mapping.html' + ACCESSED]],
@@ -53,24 +76,24 @@ const REFS = [
   ['kb_lens', ['Elastic, ', { i: 'Kibana Guide 8.19: Create visualizations with Lens' }, ', https://www.elastic.co/guide/en/kibana/8.19/lens.html' + ACCESSED]],
   ['kb_alerting', ['Elastic, ', { i: 'Elastic Docs: Set up Kibana alerting' }, ', https://www.elastic.co/docs/explore-analyze/alerting/alerts/alerting-setup' + ACCESSED]],
   ['rfc9110', ['Fielding R., Nottingham M., Reschke J. (2022), ', { i: 'HTTP Semantics, RFC 9110' }, ', Internet Engineering Task Force, https://www.rfc-editor.org/rfc/rfc9110.html.']],
-  ['he2021', ['He S., He P., Chen Z., Yang T., Su Y., Lyu M.R. (2021), "A survey on automated log analysis for reliability engineering", ', { i: 'ACM Computing Surveys' }, ' 54 (6), pp. 1-37. DOI: 10.1145/3460345.']],
-  ['he2003', ['He Z., Xu X., Deng S. (2003), "Discovering cluster-based local outliers", ', { i: 'Pattern Recognition Letters' }, ' 24 (9-10), pp. 1641-1650. DOI: 10.1016/S0167-8655(03)00003-5.']],
+  ['he2021', ['He S., He P., Chen Z., Yang T., Su Y., Lyu M.R. (2021), ', { i: 'A survey on automated log analysis for reliability engineering' }, ', ACM Computing Surveys 54 (6), pp. 1-37. DOI: 10.1145/3460345.']],
+  ['he2003', ['He Z., Xu X., Deng S. (2003), ', { i: 'Discovering cluster-based local outliers' }, ', Pattern Recognition Letters 24 (9-10), pp. 1641-1650. DOI: 10.1016/S0167-8655(03)00003-5.']],
   ['nasa', ['Internet Traffic Archive, ', { i: 'NASA-HTTP: Two months of HTTP requests to the NASA Kennedy Space Center WWW server' }, ', https://ita.ee.lbl.gov/html/contrib/NASA-HTTP.html' + ACCESSED]],
-  ['liu2008', ['Liu F.T., Ting K.M., Zhou Z.-H. (2008), "Isolation Forest", ', { i: '2008 Eighth IEEE International Conference on Data Mining' }, ', pp. 413-422. DOI: 10.1109/ICDM.2008.17.']],
-  ['lloyd1982', ['Lloyd S. (1982), "Least squares quantization in PCM", ', { i: 'IEEE Transactions on Information Theory' }, ' 28 (2), pp. 129-137. DOI: 10.1109/TIT.1982.1056489.']],
+  ['liu2008', ['Liu F.T., Ting K.M., Zhou Z.-H. (2008), ', { i: 'Isolation Forest' }, ', 2008 Eighth IEEE International Conference on Data Mining, pp. 413-422. DOI: 10.1109/ICDM.2008.17.']],
+  ['lloyd1982', ['Lloyd S. (1982), ', { i: 'Least squares quantization in PCM' }, ', IEEE Transactions on Information Theory 28 (2), pp. 129-137. DOI: 10.1109/TIT.1982.1056489.']],
   ['owasp_brute', ['OWASP Foundation, ', { i: 'Brute Force Attack' }, ', https://owasp.org/www-community/attacks/Brute_force_attack' + ACCESSED]],
   ['owasp_dos', ['OWASP Foundation, ', { i: 'Denial of Service' }, ', https://owasp.org/www-community/attacks/Denial_of_Service' + ACCESSED]],
   ['owasp_forced', ['OWASP Foundation, ', { i: 'Forced Browsing' }, ', https://owasp.org/www-community/attacks/Forced_browsing' + ACCESSED]],
   ['owasp_sqli', ['OWASP Foundation, ', { i: 'SQL Injection' }, ', https://owasp.org/www-community/attacks/SQL_Injection' + ACCESSED]],
-  ['rousseeuw1987', ['Rousseeuw P.J. (1987), "Silhouettes: A graphical aid to the interpretation and validation of cluster analysis", ', { i: 'Journal of Computational and Applied Mathematics' }, ' 20, pp. 53-65. DOI: 10.1016/0377-0427(87)90125-7.']],
-  ['shvachko2010', ['Shvachko K., Kuang H., Radia S., Chansler R. (2010), "The Hadoop Distributed File System", ', { i: '2010 IEEE 26th Symposium on Mass Storage Systems and Technologies (MSST)' }, ', pp. 1-10. DOI: 10.1109/MSST.2010.5496972.']],
-  ['zaharia2016', ['Zaharia M., Xin R.S., Wendell P., Das T., Armbrust M., Dave A., Meng X., Rosen J., Venkataraman S., Franklin M.J., Ghodsi A., Gonzalez J., Shenker S., Stoica I. (2016), "Apache Spark: A unified engine for big data processing", ', { i: 'Communications of the ACM' }, ' 59 (11), pp. 56-65. DOI: 10.1145/2934664.']],
+  ['rousseeuw1987', ['Rousseeuw P.J. (1987), ', { i: 'Silhouettes: A graphical aid to the interpretation and validation of cluster analysis' }, ', Journal of Computational and Applied Mathematics 20, pp. 53-65. DOI: 10.1016/0377-0427(87)90125-7.']],
+  ['shvachko2010', ['Shvachko K., Kuang H., Radia S., Chansler R. (2010), ', { i: 'The Hadoop Distributed File System' }, ', 2010 IEEE 26th Symposium on Mass Storage Systems and Technologies (MSST), pp. 1-10. DOI: 10.1109/MSST.2010.5496972.']],
+  ['zaharia2016', ['Zaharia M., Xin R.S., Wendell P., Das T., Armbrust M., Dave A., Meng X., Rosen J., Venkataraman S., Franklin M.J., Ghodsi A., Gonzalez J., Shenker S., Stoica I. (2016), ', { i: 'Apache Spark: A unified engine for big data processing' }, ', Communications of the ACM 59 (11), pp. 56-65. DOI: 10.1145/2934664.']],
 ];
 const REF_NUMBER = new Map(REFS.map(([key], index) => [key, index + 1]));
 
 const ABBR = [
   ['API', 'Application Programming Interface, giao diện lập trình'],
-  ['CBLOF', 'Cluster-Based Local Outlier Factor'],
+  ['CBLOF', 'Cluster Based Local Outlier Factor'],
   ['CLF', 'Common Log Format, định dạng access log của Apache'],
   ['DDoS', 'Distributed Denial of Service, tấn công từ chối dịch vụ phân tán'],
   ['F1', 'Trung bình điều hòa của precision và recall'],
@@ -81,7 +104,7 @@ const ABBR = [
   ['JSONL', 'JSON Lines, mỗi dòng một đối tượng JSON'],
   ['MLlib', 'Thư viện học máy của Apache Spark'],
   ['PCA', 'Principal Component Analysis, phân tích thành phần chính'],
-  ['PR-AUC', 'Diện tích dưới đường precision–recall'],
+  ['PR AUC', 'Diện tích dưới đường precision recall'],
   ['SQLi', 'SQL injection, chèn câu lệnh SQL'],
   ['UTC', 'Coordinated Universal Time, giờ quốc tế'],
 ];
@@ -138,10 +161,19 @@ function signature(line) {
 function equation(line) {
   const [formula, number] = line.slice(2).split('||').map(item => item.trim());
   return new Paragraph({
-    spacing: { line: LINE, before: 60, after: 120 }, keepLines: true,
+    style: STYLE_EQUATION, spacing: { line: LINE, before: 60, after: 120 }, keepLines: true,
     tabStops: [{ type: TabStopType.CENTER, position: Math.round(TEXT_WIDTH / 2) }, { type: TabStopType.RIGHT, position: TEXT_WIDTH }],
     children: [new TextRun({ children: [new Tab(), formula, new Tab(), number] })],
   });
+}
+
+// Khoi SQL: moi dong mot doan Consolas, giu nguyen khoang trang dau dong de thay cau truc truy van.
+function sqlBlock(lines) {
+  return lines.map((text, index) => new Paragraph({
+    style: STYLE_SQL, keepNext: index < lines.length - 1, keepLines: true,
+    spacing: { before: index === 0 ? 120 : 0, after: index === lines.length - 1 ? 160 : 0 },
+    children: [new TextRun({ text: text.replace(/\t/g, '    ') || ' ' })],
+  }));
 }
 
 async function figure(line) {
@@ -177,7 +209,7 @@ function table(caption, rows) {
       alignment: header ? AlignmentType.CENTER : AlignmentType.LEFT,
       indent: dash ? { left: cm(0.6), hanging: cm(0.6) } : undefined,
       spacing: { line: 276, after: 0 },
-      children: inline(dash ? `-\t${part.slice(2)}` : part, { size: 24, bold: header }),
+      children: inline(dash ? `${BULLET}\t${part.slice(2)}` : part, { size: 24, bold: header }),
       tabStops: dash ? [{ type: TabStopType.LEFT, position: cm(0.6) }] : undefined,
     });
   });
@@ -203,19 +235,23 @@ function table(caption, rows) {
 // Thong tin bia nhom da dien tay trong Word truoc day; giu o day de build lai khong mat.
 const COVER = {
   course: 'NHẬP MÔN BIG DATA',
-  topic: 'CHỦ ĐỀ: PHÂN TÍCH DỮ LIỆU NHẬT KÝ HỆ THỐNG ĐỂ PHÁT HIỆN BẤT THƯỜNG',
-  lecturer: 'Ngô Dương Hà',
-  classCode: '14DHTH04 - 010110197108',
+  topicNo: 'ĐỀ TÀI SỐ 13',
+  topic: 'PHÂN TÍCH DỮ LIỆU NHẬT KÝ HỆ THỐNG ĐỂ PHÁT HIỆN BẤT THƯỜNG',
+  // Bia chi dung dau phay, dau cham: nhan va gia tri tach bang tab, khong dung dau hai cham hay gach.
+  info: [['Giảng viên hướng dẫn', 'Ngô Dương Hà'], ['Lớp', '14DHTH04'], ['Mã lớp học phần', '010110197108']],
   members: [['Nguyễn Xuân Định', '2001230178'], ['Hồ Ngọc Phương Như', '2001230629']],
-  date: 'Thành phố Hồ Chí Minh, tháng 11 năm 2026',
+  date: 'Thành phố Hồ Chí Minh, tháng 12 năm 2026',
 };
 
 // Bia mot trang theo bao cao mau: khung hoa van, logo HUIT o giua, GVHD va thanh vien lech phai.
 function cover() {
   const center = (text, run = {}, spacing = {}) => new Paragraph({ alignment: AlignmentType.CENTER,
     spacing: { line: LINE, after: 0, ...spacing }, children: inline(text, run) });
-  const info = (text, extra = {}) => new Paragraph({ indent: { left: cm(5.5) }, spacing: { line: LINE, after: 0, before: 60 },
-    ...extra, children: inline(text, { size: 28, bold: true }) });
+  // Tab stop chung cho cot gia tri: GVHD, lop, ma lop va MSSV thang hang mot cot.
+  const valueTab = [{ type: TabStopType.LEFT, position: cm(11.5) }];
+  const info = (label, value, extra = {}) => new Paragraph({ indent: { left: cm(5.5) }, spacing: { line: LINE, after: 0, before: 60 },
+    tabStops: valueTab, ...extra,
+    children: [new TextRun({ text: label, size: 28, bold: true }), ...(value ? [new TextRun({ children: [new Tab(), value], size: 28, bold: true })] : [])] });
   return [
     center('BỘ CÔNG THƯƠNG'),
     center('TRƯỜNG ĐẠI HỌC CÔNG THƯƠNG THÀNH PHỐ HỒ CHÍ MINH', { bold: true }),
@@ -226,12 +262,12 @@ function cover() {
         altText: { title: 'Logo HUIT', description: 'Logo Trường Đại học Công Thương TP. HCM', name: 'logo_huit.png' } })] }),
     center('BÁO CÁO MÔN HỌC', { size: 48, bold: true }, { after: 120 }),
     center(COVER.course, { size: 40, bold: true }, { after: 60 }),
+    center(COVER.topicNo, { size: 32, bold: true }, { after: 60 }),
     center(COVER.topic, { size: 40, bold: true }, { after: 600 }),
-    info(`GVHD: ${COVER.lecturer}`),
-    info(`Mã lớp HP: ${COVER.classCode}`),
-    info('Nhóm thực hiện:'),
+    ...COVER.info.map(([label, value]) => info(label, value)),
+    info('Nhóm thực hiện'),
     // Ghi de indent cua info(), neu khong so thu tu bi day lui ra truoc dong GVHD.
-    ...COVER.members.map(([name, id]) => info(`${name} – ${id}`, { numbering: { reference: 'members', level: 0 },
+    ...COVER.members.map(([name, id]) => info(name, id, { numbering: { reference: 'members', level: 0 },
       indent: { left: cm(6.2), hanging: cm(0.7) } })),
     center(COVER.date, { bold: true, italics: true }, { before: 1000 }),
   ];
@@ -246,7 +282,7 @@ function references() {
   REFS.forEach(([, parts], index) => {
     const runs = [new TextRun(`[${index + 1}]. `)];
     for (const part of parts) runs.push(typeof part === 'string' ? new TextRun(part) : new TextRun({ text: part.i, italics: true }));
-    out.push(new Paragraph({ alignment: AlignmentType.LEFT, spacing: { line: LINE, after: 80 },
+    out.push(new Paragraph({ style: STYLE_REF, alignment: AlignmentType.LEFT, spacing: { line: LINE, after: 80 },
       indent: { left: cm(1), hanging: cm(1) }, children: runs }));
   });
   return out;
@@ -296,6 +332,17 @@ async function build() {
     if (line.startsWith('### ')) { out.push(heading(line.slice(4), 3, false)); continue; }
     if (line.startsWith('## ')) { out.push(heading(line.slice(3), 2, false)); continue; }
     if (line.startsWith('$$ ')) { out.push(equation(line)); continue; }
+    if (line.trim() === '```sql') {
+      const code = [];
+      while (i + 1 < source.length && source[i + 1].trim() !== '```') code.push(source[++i]);
+      if (i + 1 >= source.length) throw new Error('Khoi ```sql khong dong');
+      i++;
+      // Bo dong trong o dau/cuoi khoi, giu dong trong o giua (tach cac menh de WITH).
+      while (code.length && !code[0].trim()) code.shift();
+      while (code.length && !code[code.length - 1].trim()) code.pop();
+      out.push(...sqlBlock(code));
+      continue;
+    }
     if (line.startsWith('![')) { out.push(...await figure(line)); continue; }
     if (line.startsWith('TABLE ')) {
       const rows = [];
@@ -343,6 +390,10 @@ async function build() {
           paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 60, after: 200, line: 240 } } },
         { id: 'CaptionPlain', name: 'CaptionPlain', basedOn: 'Normal', next: 'Normal', run: { font: FONT, size: 22, italics: true },
           paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 120, after: 80 }, keepNext: true } },
+        { id: STYLE_EQUATION, name: STYLE_EQUATION, basedOn: 'Normal', next: 'Normal', run: { font: FONT, size: SIZE } },
+        { id: STYLE_SQL, name: STYLE_SQL, basedOn: 'Normal', next: 'Normal', run: { font: 'Consolas', size: 20 },
+          paragraph: { indent: { left: cm(0.5) }, spacing: { line: 240 } } },
+        { id: STYLE_REF, name: STYLE_REF, basedOn: 'Normal', next: 'Normal', run: { font: FONT, size: SIZE } },
         tocStyle(1, { bold: true }, 0),
         tocStyle(2, { bold: true, italics: true }, 260),
         tocStyle(3, {}, 576),
@@ -350,7 +401,7 @@ async function build() {
       ],
     },
     numbering: { config: [
-      { reference: 'bullets', levels: [{ level: 0, format: LevelFormat.BULLET, text: '-', alignment: AlignmentType.LEFT,
+      { reference: 'bullets', levels: [{ level: 0, format: LevelFormat.BULLET, text: BULLET, alignment: AlignmentType.LEFT,
         style: { paragraph: { indent: { left: cm(1.27), hanging: cm(0.63) } } } }] },
       { reference: 'members', levels: [{ level: 0, format: LevelFormat.DECIMAL, text: '%1.', alignment: AlignmentType.LEFT,
         style: { paragraph: { indent: { left: cm(6.2), hanging: cm(0.7) } } } }] },
