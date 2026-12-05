@@ -92,20 +92,25 @@ const REFS = [
 const REF_NUMBER = new Map(REFS.map(([key], index) => [key, index + 1]));
 
 const ABBR = [
-  ['API', 'Application Programming Interface, giao diện lập trình'],
+  ['API', 'Application Programming Interface, giao diện lập trình ứng dụng'],
   ['CBLOF', 'Cluster Based Local Outlier Factor'],
   ['CLF', 'Common Log Format, định dạng access log của Apache'],
+  ['CSV', 'Comma Separated Values, tệp văn bản phân tách bằng dấu phẩy'],
   ['DDoS', 'Distributed Denial of Service, tấn công từ chối dịch vụ phân tán'],
   ['F1', 'Trung bình điều hòa của precision và recall'],
   ['FN, FP, TN, TP', 'False negative, false positive, true negative, true positive'],
   ['FPR', 'False positive rate, tỷ lệ báo nhầm'],
-  ['HDFS', 'Hadoop Distributed File System'],
-  ['IP', 'Internet Protocol, ở đây là địa chỉ client'],
+  ['HDFS', 'Hadoop Distributed File System, hệ thống tệp phân tán của Hadoop'],
+  ['HTTP', 'Hypertext Transfer Protocol'],
+  ['IP', 'Internet Protocol, trong báo cáo là địa chỉ của client'],
+  ['JSON', 'JavaScript Object Notation'],
   ['JSONL', 'JSON Lines, mỗi dòng một đối tượng JSON'],
   ['MLlib', 'Thư viện học máy của Apache Spark'],
   ['PCA', 'Principal Component Analysis, phân tích thành phần chính'],
   ['PR AUC', 'Diện tích dưới đường precision recall'],
-  ['SQLi', 'SQL injection, chèn câu lệnh SQL'],
+  ['RDD', 'Resilient Distributed Dataset, tập dữ liệu phân tán có khả năng phục hồi'],
+  ['ROC AUC', 'Diện tích dưới đường ROC'],
+  ['SQL', 'Structured Query Language, ngôn ngữ truy vấn có cấu trúc'],
   ['UTC', 'Coordinated Universal Time, giờ quốc tế'],
 ];
 
@@ -238,7 +243,7 @@ const COVER = {
   topicNo: 'ĐỀ TÀI SỐ 13',
   topic: 'PHÂN TÍCH DỮ LIỆU NHẬT KÝ HỆ THỐNG ĐỂ PHÁT HIỆN BẤT THƯỜNG',
   // Bia chi dung dau phay, dau cham: nhan va gia tri tach bang tab, khong dung dau hai cham hay gach.
-  info: [['Giảng viên hướng dẫn', 'Ngô Dương Hà'], ['Lớp', '14DHTH04'], ['Mã lớp học phần', '010110197108']],
+  info: [['Giảng viên hướng dẫn', '[Thầy/Cô] Ngô Dương Hà'], ['Lớp', '14DHTH04'], ['Mã lớp học phần', '010110197108']],
   members: [['Nguyễn Xuân Định', '2001230178'], ['Hồ Ngọc Phương Như', '2001230629']],
   date: 'Thành phố Hồ Chí Minh, tháng 12 năm 2026',
 };

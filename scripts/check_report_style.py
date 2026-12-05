@@ -62,7 +62,8 @@ def strip_md_syntax(line: str) -> str:
         return match.group(1) if match else line
     line = re.sub(r"^#\*? |^#{1,3} ", "", line)
     if line.startswith("TABLE "):
-        return line[6:]
+        # "TABLE -" la bang khong chu thich, dau gach chi la cu phap, khong hien trong Word.
+        return "" if line.strip() == "TABLE -" else line[6:]
     if line.startswith("- "):
         return line[2:]
     if line.startswith("|"):

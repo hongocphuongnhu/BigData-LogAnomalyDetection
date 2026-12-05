@@ -1,438 +1,641 @@
 <!--
-Nguon cua BaoCao_Nhom.docx. Build: node scripts/build_bao_cao_nhom.cjs
-Cu phap rieng:
-  ::cover, ::toc, ::lot, ::lof, ::refs, ::abbr  khoi dac biet
-  # CHUONG ...      tieu de chuong (sang trang moi)
-  #* TIEU DE        tieu de khong danh so (sang trang moi, van vao muc luc)
-  ## / ###          muc, tieu muc
-  $$ cong thuc || (2.1)     phuong trinh, so o le phai
-  ![Hình 3.1. Chu thich](duong/dan.png)   hinh, chu thich nam duoi
-  TABLE Bảng 3.1. Chu thich  + cac dong | a | b |   bang, chu thich nam tren; dong dau la tieu de cot
-  TABLE -                   bang khong chu thich; trong o, "<br>" xuong dong, "- " gach dau dong
-  ::sign Dong dam; (dong nghieng); Ten 1; Ten 2   khoi ky ten lech phai
-  #* o phan dau la tieu de co 18 (cam doan, cam on...); sau chuong 1 la section moi co header rieng
-  [@key] hoac [@a; @b]       trich dan, so thu tu lay tu danh muc trong script
-  [[...]]                   cho nhom tu dien (to vang)
+Bao cao nhom, de tai 13. Dung Word bang: node scripts/build_bao_cao_nhom.cjs
+Quet dau cau bang: python scripts/check_report_style.py
+So lieu lay tu plans/261205-1552-hoan-thien-theo-de-bai/so-lieu-bao-cao.md
+
+Cu phap md ma script hieu (moi dong mot khoi, dong trong bo qua, khoi chu thich dau file bi bo):
+  ::cover  ::toc  ::lot  ::lof  ::abbr  ::refs          bia, muc luc, danh muc bang, hinh, chu viet tat, tai lieu
+  ::sign Dong dau dam; Ten; _dong nghieng                  khoi ky ten lech phai, dau cham phay chi la dau tach
+  #* Tieu de                                             tieu de phan dau hoac chuong khong so
+  # CHƯƠNG 1. ...   ## 1.1 ...   ### 1.1.1 ...            chuong va muc
+  - y                                                     danh sach, Word ve ky hieu cham tron
+  $$ cong thuc || (2.1)                                   dong cong thuc, style CongThuc, vung ngoai le 1
+  ```sql ... ```                                          khoi Spark SQL nguyen van, style SqlCode, vung ngoai le 2
+  ![Hình 3.1. Chu thich](images/x.png)                    hinh va chu thich duoi hinh
+  TABLE Bảng 3.1. Chu thich  roi cac dong | a | b |        bang, o nhieu y viet <br>, y bat dau bang gach va cach thanh cham tron
+  [@key] hoac [@a; @b]                                    trich dan, in ra [1], [2]
+Muc tai lieu tham khao dung style TaiLieu, vung ngoai le 3.
 -->
 
 ::cover
 
+#* LỊCH LÀM VIỆC NHÓM HẰNG TUẦN
+
+Nhóm thực hiện đề tài trong 12 tuần, từ ngày 14/09/2026 đến ngày 06/12/2026. Các tuần có nội dung lập trình được đối chiếu với lịch sử commit trong kho mã nguồn. Các tuần không có commit là thời gian nhóm tìm hiểu lý thuyết, thiết kế và viết tài liệu. Cột người thực hiện ghi theo phân công của nhóm.
+
+TABLE -
+| Tuần | Thời gian | Nội dung | Người thực hiện | Kết quả |
+| 1 | 14/09 đến 20/09/2026 | Như dựng hạ tầng Spark, HDFS, Elasticsearch và Kibana bằng Docker Compose. Định xây dựng hợp đồng log, bộ sinh log mô phỏng có nhãn và job ingest từ tầng bronze sang tầng silver | Như, Định | Cụm chạy được trên một máy, sinh được log mô phỏng có nhãn và ghi được tầng silver |
+| 2 | 21/09 đến 27/09/2026 | Tìm hiểu lý thuyết access log, mã trạng thái HTTP và mô hình tổ chức dữ liệu bronze, silver, gold | Cả nhóm | Thống nhất cách tổ chức hồ dữ liệu |
+| 3 | 28/09 đến 04/10/2026 | Tìm hiểu Spark DataFrame, Spark SQL, định dạng Parquet và cách phân vùng dữ liệu | Cả nhóm | Chọn Parquet phân vùng theo ngày và giờ cho tầng silver |
+| 4 | 05/10 đến 11/10/2026 | Tìm hiểu KMeans, hệ số silhouette, CBLOF và Structured Streaming | Cả nhóm | Chọn hướng phân cụm kết hợp điểm CBLOF |
+| 5 | 12/10 đến 18/10/2026 | Định xây dựng phần dùng chung cho xử lý lô và thời gian thực, ingest log NASA, trích đặc trưng theo cửa sổ, huấn luyện KMeans và CBLOF với ngưỡng phân vị 99. Như xây dựng nhánh streaming, đưa dữ liệu sang Elasticsearch, dựng dashboard Kibana và kiểm thử thời gian thực | Định, Như | Model được chốt ngày 13/10/2026, hai nhánh được gộp vào nhánh chính |
+| 6 | 19/10 đến 25/10/2026 | Tìm hiểu cách thiết kế trang giám sát và luật cảnh báo của Kibana | Như | Phác thảo giao diện trang giám sát |
+| 7 | 26/10 đến 01/11/2026 | Xây dựng trang giám sát tiếng Việt, cảnh báo trực tiếp có giải thích, mô phỏng tấn công và kiểm tra tự động | Như | Trang giám sát chạy được các kịch bản tấn công |
+| 8 | 02/11 đến 08/11/2026 | Tìm hiểu cách đánh giá mô hình không giám sát, viết tài liệu kỹ thuật | Cả nhóm | Bản nháp tài liệu kỹ thuật |
+| 9 | 09/11 đến 15/11/2026 | Chuẩn bị báo cáo và slide | Cả nhóm | Bản nháp báo cáo và slide |
+| 10 | 16/11 đến 22/11/2026 | Mỗi thành viên viết báo cáo phần việc của mình. Như làm trang kết quả tĩnh và giao diện mới cho trang giám sát. Định rà soát và gộp nhánh trang giám sát vào nhánh chính | Như, Định | Báo cáo phần riêng, trang giám sát hoàn chỉnh |
+| 11 | 23/11 đến 29/11/2026 | Rà soát sản phẩm theo đề bài và tiêu chí chấm, lập kế hoạch hoàn thiện | Cả nhóm | Kế hoạch hoàn thiện |
+| 12 | 30/11 đến 06/12/2026 | Kiểm chứng bước làm sạch bằng dữ liệu bẩn có đáp án, chạy toàn bộ pipeline trên HDFS, thống kê lỗi bằng Spark SQL, đo hiệu năng lưu trữ, viết lại báo cáo | Như | Pipeline chạy trên HDFS, báo cáo hoàn chỉnh |
+
+#* CÔNG VIỆC CỦA TỪNG THÀNH VIÊN
+
+TABLE -
+| Thành viên | MSSV | Công việc | Mức độ hoàn thành | Tỷ lệ đóng góp |
+| Nguyễn Xuân Định | 2001230178 | - Bộ sinh log mô phỏng có nhãn<br>- Làm sạch dữ liệu NASA và dữ liệu mô phỏng<br>- Trích xuất đặc trưng theo cửa sổ<br>- Huấn luyện và đánh giá mô hình KMeans, CBLOF | 100 % | 50 % |
+| Hồ Ngọc Phương Như | 2001230629 | - Hạ tầng HDFS, Spark, Elasticsearch, Kibana<br>- Phát hiện thời gian thực bằng Structured Streaming<br>- Đưa dữ liệu sang Elasticsearch, dashboard và luật cảnh báo<br>- Trang giám sát<br>- Hoàn thiện tháng 12 gồm pipeline trên HDFS, kiểm chứng làm sạch, thống kê lỗi bằng Spark SQL, đo hiệu năng | 100 % | 50 % |
+
 #* LỜI CAM ĐOAN
 
-Nhóm tôi xin cam đoan đây là kết quả thực hiện của riêng nhóm dưới sự hướng dẫn của [[Thầy/Cô]] Ngô Dương Hà. Các số liệu và kết quả nêu trong báo cáo là do nhóm chạy thực tế trên hệ thống của đồ án.
+Nhóm xin cam đoan báo cáo đề tài Phân tích dữ liệu nhật ký hệ thống để phát hiện bất thường là kết quả làm việc của nhóm dưới sự hướng dẫn của [Thầy/Cô] Ngô Dương Hà. Các số liệu và kết quả trình bày trong báo cáo được lấy từ các lần chạy thực tế của hệ thống và có tệp kết quả lưu cùng mã nguồn. Các tài liệu tham khảo được trích dẫn đầy đủ trong danh mục tài liệu tham khảo.
 
-Các thông tin, tài liệu tham khảo dùng trong báo cáo đều đã được ghi rõ nguồn trong phần Tài liệu tham khảo.
+Nhóm xin chịu hoàn toàn trách nhiệm về nội dung của báo cáo.
 
-Nếu có bất kỳ sai phạm nào trong lời cam đoan này, nhóm tôi xin hoàn toàn chịu trách nhiệm.
-
-::sign Sinh viên thực hiện đồ án; _Ký và ghi rõ họ tên; Nguyễn Xuân Định; Hồ Ngọc Phương Như
+::sign Nhóm thực hiện; Nguyễn Xuân Định; Hồ Ngọc Phương Như
 
 #* LỜI CẢM ƠN
 
-Nhóm xin gửi lời cảm ơn chân thành đến [[Thầy/Cô]] Ngô Dương Hà, giảng viên học phần Nhập môn Big Data, đã hướng dẫn và góp ý cho nhóm trong suốt quá trình thực hiện đề tài "Phân tích dữ liệu nhật ký hệ thống để phát hiện bất thường".
+Nhóm xin chân thành cảm ơn [Thầy/Cô] Ngô Dương Hà đã giảng dạy môn Nhập môn Big Data và hướng dẫn nhóm trong suốt quá trình thực hiện đề tài. Những kiến thức về hệ thống lưu trữ phân tán, xử lý dữ liệu bằng Spark và cách trình bày một báo cáo kỹ thuật là nền tảng để nhóm hoàn thành sản phẩm này.
 
-Nhóm cũng cảm ơn Khoa Công nghệ Thông tin, Trường Đại học Công Thương TP. HCM đã tạo môi trường học tập để nhóm thực hiện đồ án.
-
-Do thời gian và kiến thức còn hạn chế nên báo cáo khó tránh khỏi thiếu sót. Nhóm mong nhận được góp ý để hoàn thiện hơn.
-
-::sign Nhóm sinh viên thực hiện; Nguyễn Xuân Định; Hồ Ngọc Phương Như
-
-#* BẢNG PHÂN CÔNG CÔNG VIỆC
-
-TABLE -
-| Tên thành viên | Nhiệm vụ | Mức độ hoàn thành |
-| Nguyễn Xuân Định | - Log contract và traffic simulator có nhãn <br> - Ingest log NASA và log mô phỏng vào bronze, silver <br> - Trích xuất đặc trưng theo cửa sổ thời gian bằng Spark <br> - Huấn luyện KMeans, chấm điểm CBLOF, so sánh và đánh giá mô hình | [[....]] |
-| Hồ Ngọc Phương Như | - Data lake trên HDFS <br> - Đưa dữ liệu sang Elasticsearch <br> - Streaming simulator và phát hiện bất thường thời gian thực <br> - Dashboard Kibana và luật cảnh báo <br> - Hướng dẫn vận hành | [[....]] |
+Nhóm cũng xin cảm ơn Khoa Công nghệ Thông tin, Trường Đại học Công Thương Thành phố Hồ Chí Minh đã tạo điều kiện học tập. Do thời gian và kinh nghiệm còn hạn chế, báo cáo khó tránh khỏi thiếu sót. Nhóm rất mong nhận được góp ý để hoàn thiện đề tài.
 
 ::toc
 
 ::abbr
 
-::lof
-
 ::lot
+
+::lof
 
 # CHƯƠNG 1. GIỚI THIỆU ĐỀ TÀI
 
 ## 1.1 Bối cảnh và bài toán
 
-Mỗi khi có một request HTTP gửi tới máy chủ web thì máy chủ sẽ ghi lại một dòng access log, trong đó có thời điểm, địa chỉ client, phương thức, đường dẫn, mã trạng thái và dung lượng phản hồi. Nếu chỉ nhìn một dòng log thì gần như không biết được gì nhiều. Các hành vi bất thường như dò đường dẫn [@owasp_forced], thử mật khẩu [@owasp_brute], chèn SQL [@owasp_sqli] hay là flood làm quá tải dịch vụ [@owasp_dos] thì phải nhìn nhiều request của cùng một nguồn trong một khoảng thời gian mới thấy được. Khi lượng log lớn thì không thể ngồi đọc từng dòng bằng tay được nữa.
+Mỗi request gửi tới máy chủ web được ghi thành một dòng trong access log. Dòng log cho biết địa chỉ client, thời điểm, phương thức, đường dẫn được yêu cầu, mã trạng thái và kích thước phản hồi. Log là nguồn dữ liệu chính để theo dõi độ tin cậy của hệ thống và điều tra sự cố [@he2021].
 
-Theo khảo sát của He và cộng sự về phân tích log tự động [@he2021] thì log thường là văn bản bán cấu trúc, muốn dùng để phát hiện bất thường thì phải phân tích cú pháp nó thành dạng có cấu trúc trước. Đồ án của nhóm cũng làm theo hướng này, đầu tiên là đọc log thành bảng có cột rõ ràng, sau đó tóm tắt hành vi của từng nguồn theo cửa sổ thời gian thành vector đặc trưng, rồi dùng phân cụm để chấm điểm xem mỗi cửa sổ khác thường tới mức nào.
+Các kiểu tấn công phổ biến vào ứng dụng web đều để lại dấu vết trong access log. Tấn công dò mật khẩu tạo nhiều request đăng nhập thất bại liên tiếp từ cùng một nguồn [@owasp_brute]. Tấn công chèn SQL đưa câu lệnh vào tham số của đường dẫn để can thiệp vào truy vấn cơ sở dữ liệu [@owasp_sqli]. Tấn công dò quét gửi request tới hàng loạt đường dẫn không được công bố nhằm tìm tài nguyên bị lộ, phần lớn nhận mã 404 [@owasp_forced]. Tấn công từ chối dịch vụ gửi khối lượng request lớn trong thời gian ngắn để làm cạn tài nguyên của máy chủ [@owasp_dos].
 
-Nhóm chọn bối cảnh là một trang báo điện tử có tầng cache nằm phía trước cơ sở dữ liệu. Hai trường article_id và cache_status với giá trị HIT hoặc MISS trong log là để mô phỏng trang đọc bài viết này. Trong hệ thống thì không có cache thật, hai trường này chỉ là dữ liệu để làm đặc trưng thôi.
+Khi log tăng lên hàng triệu dòng, người quản trị không thể đọc thủ công để tìm các dấu vết này. Phát hiện bất thường là bài toán tìm các mẫu dữ liệu không khớp với hành vi được xem là bình thường [@chandola2009]. Với access log thực tế, nhãn tấn công thường không có sẵn, nên phương pháp không giám sát phù hợp hơn các phương pháp phân loại cần nhãn.
 
-## 1.2 Mục tiêu và phạm vi
+Bài toán của đề tài được phát biểu như sau. Từ access log HTTP, hệ thống xác định các cặp địa chỉ IP và khung thời gian 5 phút có hành vi lệch khỏi số đông, thống kê lỗi HTTP theo thời gian, đưa kết quả lên dashboard và phát cảnh báo khi xuất hiện sự kiện bất thường mới.
 
-Mục tiêu của đồ án là xây dựng một quy trình lưu trữ, xử lý và khai thác log bằng công nghệ Big Data, đi từ log thô cho tới cảnh báo hiện lên trên dashboard. Đầu ra gồm có dữ liệu đã làm sạch, đặc trưng theo cửa sổ thời gian, điểm bất thường, model đã đóng gói, dashboard thống kê lỗi và cảnh báo. Cảnh báo phải truy vết lại được, tức là biết client nào bất thường, ở cửa sổ nào, do tín hiệu gì và luật cảnh báo có chạy hay không.
+## 1.2 Mục tiêu, phạm vi, đầu vào và đầu ra
 
-Tất cả các job đều chạy trên cụm Spark 3.5.8 [@zaharia2016] ở chế độ standalone, cụm có một master và một worker 4 lõi. HDFS dùng bản Hadoop 3.2.1 với một NameNode và một DataNode. Elasticsearch và Kibana bản 8.19.14 thì chạy một node. Toàn bộ được dựng bằng Docker Compose trên một máy. Môi trường này là để học tập và demo, nhóm không làm thực nghiệm hiệu năng trên nhiều máy và cũng không làm kiến trúc có tính sẵn sàng cao.
+Mục tiêu của đề tài bám theo năm yêu cầu của đề bài.
 
-## 1.3 Dữ liệu sử dụng
+- Thu thập access log từ máy chủ web thật và từ bộ sinh log có nhãn.
+- Lưu trữ dữ liệu trên HDFS theo các tầng bronze, silver, gold và phục vụ truy vấn trên Elasticsearch.
+- Dùng Spark để làm sạch, trích xuất đặc trưng và thống kê lỗi, trong đó phần thống kê lỗi viết bằng Spark SQL.
+- Phát hiện bất thường bằng phân cụm KMeans kết hợp điểm CBLOF, chạy được cả theo lô và trong thời gian thực.
+- Xây dựng dashboard thống kê lỗi trên Kibana, luật cảnh báo sự kiện bất thường và trang giám sát.
 
-Đồ án dùng hai nguồn dữ liệu bổ trợ cho nhau, được tóm tắt ở Bảng 1.1. Log NASA tháng 7/1995 [@nasa] là log thật nên có nhiễu và có lỗi định dạng thật, nhưng mà không có nhãn tấn công. Còn simulator của nhóm thì sinh ra log có nhãn, trộn traffic bình thường với bốn kiểu tấn công, dùng để đo precision và recall ra con số cụ thể. Nhãn chỉ dùng để đánh giá chứ không đưa vào mô hình.
+Phạm vi của đề tài giới hạn ở access log HTTP. Log của hệ điều hành và log thiết bị mạng không thuộc phạm vi xử lý. Toàn bộ hệ thống chạy trên một máy tính cá nhân, gồm một cụm Docker có một Spark worker và một DataNode.
 
-TABLE Bảng 1.1. Hai nguồn dữ liệu của đồ án
-| Thuộc tính | Log NASA | Log mô phỏng |
-| Nguồn | Máy chủ WWW của NASA Kennedy Space Center | generator/simulate.py của nhóm |
-| Định dạng | Common Log Format, file nén | JSONL theo Log Contract v1 |
-| Số trường | 7 trường CLF | 16 trường |
-| Quy mô | 1.891.715 dòng, 01/07 – 28/07/1995 | 1.065.283 dòng, 24 giờ ngày 10/01/2026 |
-| Nhãn | Không có | is_anomaly, anomaly_label gồm brute_force, sqli, scan, ddos |
-| Dùng để | Kiểm tra pipeline trên log thật, tìm cửa sổ đáng điều tra | Huấn luyện, đo precision/recall/F1, demo thời gian thực |
+Đầu vào của hệ thống gồm ba loại. Loại thứ nhất là log của máy chủ NASA ở định dạng CLF, nén gzip. Loại thứ hai là log mô phỏng ở định dạng JSONL có nhãn tấn công. Loại thứ ba là luồng log mô phỏng được phát liên tục để kiểm thử phát hiện trong thời gian thực.
 
-## 1.4 Đối chiếu với yêu cầu đề tài
+Đầu ra của hệ thống gồm dữ liệu silver đã làm sạch ở định dạng Parquet, bảng đặc trưng theo cửa sổ, điểm bất thường của từng cửa sổ, danh sách cảnh báo, các bảng thống kê lỗi, hai dashboard Kibana, một luật cảnh báo và một trang giám sát bằng tiếng Việt.
 
-Đề tài số 13 trong kế hoạch môn học yêu cầu phải có năm thành phần. Bảng 1.2 ghi lại phần nào của hệ thống đáp ứng thành phần nào và được trình bày chi tiết ở mục nào.
+Sản phẩm có ba giá trị chính đối với người quản trị. Mô hình phát hiện không cần nhãn nên áp dụng được cho log thật. Mỗi cảnh báo kèm theo đặc trưng lệch nhiều nhất so với hành vi bình thường, giúp người đọc hiểu lý do bị cảnh báo. Cùng một mô hình được dùng cho phân tích theo lô và cho phát hiện trong thời gian thực.
 
-TABLE Bảng 1.2. Thành phần đáp ứng yêu cầu đề tài
-| Yêu cầu | Thành phần trong hệ thống | Mục |
-| Dữ liệu log từ máy chủ, ứng dụng hoặc mạng | Access log NASA và log simulator của máy chủ web | 1.3, 3.2 |
-| Lưu trữ trên HDFS hoặc Elasticsearch | HDFS /lake tầng bronze, silver, gold và 5 index Elasticsearch | 3.3, 3.7 |
-| Spark xử lý và trích xuất đặc trưng | Job ingest, build_features, Structured Streaming trên cụm standalone | 3.2, 3.4, 3.6 |
-| Phân cụm hoặc phát hiện bất thường | KMeans và BisectingKMeans, chấm điểm CBLOF, ngưỡng p99 | 2.5, 2.6, 3.5, 4.2, 4.4 |
-| Dashboard thống kê lỗi và cảnh báo | Hai dashboard Kibana, luật cảnh báo, Trung tâm giám sát | 3.8 |
+## 1.3 Hai nguồn dữ liệu
 
-# CHƯƠNG 2. CƠ SỞ LÝ THUYẾT VÀ CÔNG NGHỆ ÁP DỤNG
+Nguồn thứ nhất là log của máy chủ web thuộc Trung tâm Vũ trụ Kennedy của NASA trong tháng 7 năm 1995, do Internet Traffic Archive công bố [@nasa]. Bộ log có 1.891.715 dòng, kéo dài từ 4 giờ 00 phút 01 giây ngày 01/07/1995 đến 17 giờ 32 phút 25 giây ngày 28/07/1995 theo giờ UTC, với khoảng 79.433 host khác nhau. Đây là log thật nên phản ánh đúng sự lộn xộn của dữ liệu thực tế, nhưng không có nhãn tấn công. Mỗi dòng chỉ có các trường của định dạng CLF gồm host, thời điểm, dòng request, mã trạng thái và số byte trả về.
 
-## 2.1 Access log và Common Log Format
+Nguồn thứ hai là log mô phỏng một trang đọc bài viết có tầng cache đặt trước cơ sở dữ liệu. Bộ sinh log do nhóm viết bằng Python chỉ dùng thư viện chuẩn, mọi giá trị ngẫu nhiên đi qua một bộ sinh số có seed nên kết quả tái lập được. Traffic bình thường được sinh theo phiên của người đọc, mỗi request có trạng thái cache HIT hoặc MISS. Bốn bộ chèn tấn công sinh các chiến dịch dò mật khẩu, chèn SQL, dò quét và DDoS phá cache. Mỗi bản ghi có trường đánh dấu bất thường và nhãn loại tấn công, dùng để đánh giá mô hình.
 
-Log NASA được ghi theo Apache Common Log Format, viết tắt là CLF [@httpd_logs]. Mỗi dòng gồm host, hai trường định danh thường để trống, thời điểm có múi giờ, dòng request nằm trong ngoặc kép, mã trạng thái và số byte trả về. Ví dụ: 199.72.81.55 - - [01/Jul/1995:00:00:01 -0400] "GET /history/apollo/ HTTP/1.0" 200 6245.
+Bộ dữ liệu mô phỏng chính được sinh trong 1.440 phút bắt đầu từ ngày 10/01/2026, tốc độ 12 request mỗi giây, 30 chiến dịch cho mỗi loại tấn công, seed 42. Kết quả gồm 1.065.283 dòng, trong đó 1.036.301 request bình thường và 28.982 request tấn công, chiếm 2,72 %. Theo loại, DDoS có 25.461 request từ 1.162 IP, dò mật khẩu có 1.484 request, dò quét có 1.230 request, chèn SQL có 807 request, mỗi loại này đến từ 30 IP. Traffic bình thường đến từ 107.783 IP. Bảng 1.1 so sánh đặc điểm của hai nguồn dữ liệu.
 
-Mã trạng thái 2xx là thành công, 3xx là chuyển hướng hoặc dùng bản cache, 4xx là lỗi phía yêu cầu như 404 là không tìm thấy, còn 5xx là lỗi phía máy chủ [@rfc9110]. Một request bị 404 thì là chuyện bình thường, nhưng nếu tỷ lệ 404 cao mà còn đi kèm nhiều đường dẫn khác nhau trong thời gian ngắn thì mới là dấu hiệu dò quét.
+TABLE Bảng 1.1. So sánh hai nguồn dữ liệu
+| Tiêu chí | Log NASA | Log mô phỏng |
+| Nguồn | Internet Traffic Archive | Bộ sinh log của nhóm |
+| Định dạng | CLF, văn bản nén gzip | JSONL |
+| Số dòng | 1.891.715 | 1.065.283 |
+| Thời gian | 01/07/1995 đến 28/07/1995 | 1.440 phút từ ngày 10/01/2026 |
+| Nhãn tấn công | Không có | Có cho từng bản ghi |
+| Trường riêng | Không có | Độ trễ, trạng thái cache, mã bài viết, user agent, mã truy vết |
 
-Log của simulator thì theo Log Contract v1 do nhóm tự đặt, gồm 16 trường, ghi ở dạng JSONL tức là mỗi dòng là một đối tượng JSON. Ngoài các trường giống CLF thì còn có latency, trạng thái cache HIT/MISS, user-agent, session và hai trường nhãn là is_anomaly và anomaly_label. Thời điểm ts lúc nào cũng là chuỗi ISO 8601 UTC, chính xác tới millisecond.
+## 1.4 Đặc điểm dữ liệu lớn theo 5V
 
-## 2.2 Lưu trữ phân tán với HDFS
+Bảng 1.2 trình bày cách năm đặc điểm của dữ liệu lớn thể hiện trong đề tài.
 
-HDFS chia file thành các block rồi phân phối các block này lên các DataNode. NameNode thì quản lý namespace, thông tin file và vị trí của block, còn DataNode là nơi lưu và trả dữ liệu [@hdfs_arch; @shvachko2010]. Khi cụm có nhiều DataNode thì replication giúp có nhiều bản sao của dữ liệu. Kích thước block hay dùng của HDFS là 128 MB [@hdfs_arch]. Trong đồ án thì chỉ có một DataNode nên replication được đặt là 1, còn block size vẫn để 128 MB.
+TABLE Bảng 1.2. Đặc điểm dữ liệu lớn của đề tài theo 5V
+| Đặc điểm | Biểu hiện trong đề tài |
+| Volume | Gần 3 triệu dòng log từ hai nguồn. Trên HDFS, thư mục bronze của dữ liệu mô phỏng chiếm 529,6 MB, silver mô phỏng 77,3 MB, silver NASA 27,3 MB |
+| Velocity | Luồng log thời gian thực được xử lý theo lô vi mô 10 giây một lần. Cảnh báo đầu tiên xuất hiện sau 14,4 giây với DDoS và 16,4 giây với dò quét |
+| Variety | Log NASA là văn bản bán cấu trúc cần tách trường bằng biểu thức chính quy. Log mô phỏng là JSONL có cấu trúc với nhiều trường hơn |
+| Veracity | Log NASA có 6 dòng hỏng, 835 dòng trùng tuyệt đối, 19.721 dòng thiếu số byte, 3.732 request HTTP/0.9 thiếu phiên bản giao thức. Bước làm sạch được kiểm chứng trên tập dữ liệu bẩn 8.121 dòng có đáp án |
+| Value | Tỷ lệ lỗi HTTP 0,58 % trên NASA và 9,55 % trên mô phỏng, 9 giờ lỗi tăng đột biến trên NASA, 2.069 cảnh báo trên dữ liệu mô phỏng và 2.423 cảnh báo trên NASA |
 
-Data lake được chia thành ba tầng là bronze, silver và gold theo mẫu kiến trúc medallion, càng lên tầng sau thì dữ liệu càng sạch và có cấu trúc hơn [@medallion]. Tầng bronze giữ dữ liệu đầu vào, tầng silver lưu Parquet sau khi làm sạch, còn tầng gold lưu đặc trưng, điểm và cảnh báo. Dữ liệu được partition theo dt=YYYY-MM-DD/hour=HH để lọc theo thời gian cho dễ. Parquet là định dạng file lưu theo cột [@parquet] nên hợp với các truy vấn phân tích mà chỉ cần đọc một vài cột.
+Quy mô dữ liệu của đề tài ở mức vừa phải so với hệ thống thật, vốn có thể sinh hàng chục gigabyte log mỗi ngày. Nhóm vẫn chọn công cụ phân tán gồm HDFS, Spark và Elasticsearch vì các công cụ này mở rộng được bằng cách thêm nút mà không phải viết lại chương trình.
 
-## 2.3 Apache Spark và Structured Streaming
+## 1.5 Đối chiếu yêu cầu của đề tài
 
-Apache Spark là engine xử lý dữ liệu phân tán, có thể dùng chung một API DataFrame cho cả SQL, học máy và xử lý luồng [@zaharia2016]. Spark MLlib có sẵn các bước biến đổi đặc trưng và các thuật toán phân cụm mà đồ án dùng tới [@spark_features; @spark_clustering].
+Bảng 1.3 đối chiếu năm yêu cầu của đề tài với thành phần đáp ứng trong hệ thống và vị trí trình bày trong báo cáo.
 
-Structured Streaming xử lý dữ liệu mới theo từng micro-batch và dùng chung biểu thức DataFrame giống như batch [@spark_ss; @armbrust2018]. Ở update mode thì mỗi micro-batch sẽ phát ra các cửa sổ có thay đổi [@spark_ss]. Watermark dùng để giới hạn trạng thái phải giữ và để biết dữ liệu nào đến quá trễ, chứ watermark không phải là cam kết về độ trễ của cảnh báo. Structured Streaming không hỗ trợ phép distinct trên dữ liệu luồng [@spark_ss], vì vậy các hàm đặc trưng mà batch và streaming dùng chung đều phải dùng approx_count_distinct.
+TABLE Bảng 1.3. Đối chiếu yêu cầu của đề tài với thành phần đáp ứng
+| Yêu cầu | Thành phần đáp ứng | Mục |
+| Dữ liệu log từ máy chủ, ứng dụng hoặc mạng | Access log thật của máy chủ NASA và log mô phỏng có nhãn | 1.3, 3.2 |
+| Lưu trữ trên HDFS hoặc Elasticsearch | Hồ dữ liệu bronze, silver, gold trên HDFS. Log, đặc trưng và cảnh báo trên Elasticsearch | 3.3, 3.9 |
+| Dùng Spark để xử lý và trích xuất đặc trưng | Job làm sạch, trích đặc trưng theo cửa sổ, thống kê lỗi bằng Spark SQL | 3.2, 3.4, 3.5 |
+| Phân cụm hoặc phát hiện bất thường | KMeans kết hợp điểm CBLOF theo lô và trong thời gian thực, phát hiện giờ lỗi đột biến bằng z score | 3.5, 3.6, 3.7 |
+| Dashboard thống kê lỗi và cảnh báo sự kiện bất thường | Hai dashboard Kibana, luật cảnh báo của Kibana, trang giám sát | 3.10, 3.11 |
 
-Checkpoint lưu lại tiến độ đọc file và trạng thái aggregation [@spark_ss]. Theo hướng dẫn của Spark thì file phải được đưa vào thư mục nguồn một cách nguyên tử [@spark_ss], nên simulator sẽ ghi ra file tạm trước rồi mới rename, như vậy Spark không đọc phải file đang ghi dở.
+# CHƯƠNG 2. CƠ SỞ LÝ THUYẾT
 
-## 2.4 Đặc trưng theo cửa sổ thời gian
+## 2.1 Access log và mã trạng thái HTTP
 
-Đơn vị để phân tích là một cặp gồm nguồn và cửa sổ 5 phút. Với simulator thì nguồn là IP, còn với NASA thì nguồn là IP hoặc hostname. Mỗi cặp như vậy được tóm tắt lại thành một vector đặc trưng. Gom như vậy thì hàng triệu dòng log sẽ thành vài trăm nghìn bản tóm tắt hành vi, và có thể đem các nguồn ra so sánh với nhau.
+Access log ghi lại mỗi request mà máy chủ web đã xử lý. Định dạng CLF của máy chủ Apache gồm các trường theo thứ tự host của client, định danh người dùng, tên người dùng đã xác thực, thời điểm nhận request kèm múi giờ, dòng request gồm phương thức, đường dẫn và phiên bản giao thức, mã trạng thái và số byte trả về [@httpd_logs]. Trường không có giá trị được ghi bằng một ký hiệu thay thế, ví dụ phản hồi không có nội dung thì trường số byte để trống.
 
-Có 11 CORE_FEATURES tính được trên cả NASA lẫn simulator. Đó là n_req là số request, burst_rate là tốc độ request, n_distinct_paths là số đường dẫn khác nhau, ratio_4xx, ratio_5xx, ratio_404, ratio_post, ratio_sus_path là tỷ lệ đường dẫn có chứa payload SQLi hoặc trỏ vào vùng nhạy cảm, ratio_static là tỷ lệ request tải css, js và ảnh, cùng với mean_bytes và max_bytes. Tốc độ request được tính theo công thức (2.1):
+Mã trạng thái HTTP có ba chữ số, chữ số đầu xác định nhóm phản hồi [@rfc9110]. Bảng 2.1 tóm tắt các nhóm mã. Trong báo cáo, một request được tính là lỗi khi mã trạng thái từ 400 trở lên.
 
-$$ burst_rate = n_req / (t_cuối − t_đầu + 1) || (2.1)
+TABLE Bảng 2.1. Các nhóm mã trạng thái HTTP
+| Nhóm | Ý nghĩa | Ví dụ trong dữ liệu của đề tài |
+| 1xx | Thông tin, request đang được xử lý | Không xuất hiện |
+| 2xx | Request thành công | 200 trả về nội dung |
+| 3xx | Chuyển hướng hoặc dùng bản lưu ở client | 302 chuyển hướng, 304 nội dung không đổi |
+| 4xx | Lỗi phía client | 401 chưa xác thực, 403 bị từ chối, 404 không tìm thấy |
+| 5xx | Lỗi phía máy chủ | 500 lỗi nội bộ, 501 phương thức không được hỗ trợ |
 
-Trong đó n_req là số request của nguồn trong cửa sổ, t_đầu và t_cuối là thời điểm tính bằng giây của request đầu tiên và request cuối cùng trong cửa sổ, burst_rate có đơn vị là request/giây. Nhóm cộng thêm 1 giây để mẫu số không bị bằng 0 khi cửa sổ chỉ có một request. Nhóm dùng khoảng thời gian thực tế chứ không chia cứng cho 300 giây, vì một đợt flood dồn trong 10 giây và một người đọc bài rải đều trong 5 phút có thể có cùng n_req nhưng tốc độ thì khác nhau rất xa.
+## 2.2 HDFS và mô hình tổ chức dữ liệu bronze, silver, gold
 
-Simulator thì có thêm 5 đặc trưng EXTENDED là ratio_401, ratio_cache_miss, mean_latency, p95_latency và ratio_script_ua. NASA không có latency, cache hay user-agent nên model triển khai chỉ dùng CORE để có thể áp dụng cho cả hai nguồn.
+HDFS là hệ thống tệp phân tán của Hadoop, thiết kế cho các tệp lớn được ghi một lần và đọc nhiều lần [@hdfs_arch; @shvachko2010]. Một cụm HDFS có một NameNode quản lý không gian tên và vị trí các block, cùng nhiều DataNode lưu dữ liệu thật. Mỗi tệp được chia thành các block có kích thước lớn. Mỗi block được nhân bản trên nhiều DataNode theo hệ số nhân bản, nên dữ liệu vẫn đọc được khi một nút bị hỏng. Ứng dụng đọc và ghi HDFS qua đường dẫn có tiền tố hdfs, Spark xử lý mỗi block như một phần dữ liệu có thể xử lý song song.
 
-## 2.5 Chuẩn hóa và phân cụm KMeans
+Mô hình bronze, silver, gold tổ chức hồ dữ liệu thành các tầng có chất lượng tăng dần [@medallion]. Tầng bronze giữ dữ liệu thô đúng như khi thu thập, nhờ đó có thể xử lý lại từ đầu khi quy tắc làm sạch thay đổi. Tầng silver chứa dữ liệu đã làm sạch, chuẩn hóa kiểu và loại bỏ dòng lỗi. Tầng gold chứa dữ liệu đã tổng hợp phục vụ trực tiếp cho phân tích, ví dụ bảng đặc trưng, điểm bất thường, cảnh báo và bảng thống kê. Đề tài đặt thêm một tầng raw để giữ tệp log NASA nén gốc trước khi đọc.
 
-Các đặc trưng có thang đo khác nhau rất nhiều, như tỷ lệ thì chỉ nằm trong khoảng 0 đến 1, còn số byte thì có thể lên tới hàng triệu. Nếu đưa thẳng vào KMeans thì khoảng cách Euclid gần như chỉ phụ thuộc vào số byte. Vì vậy pipeline gồm bốn bước có sẵn trong Spark MLlib [@spark_features]. Bước đầu là SQLTransformer áp log1p lên các đặc trưng đếm, tốc độ và dung lượng. Bước thứ hai là VectorAssembler ghép các đặc trưng lại theo đúng thứ tự. Bước thứ ba là StandardScaler, lấy giá trị trừ đi trung bình rồi chia cho độ lệch chuẩn của từng chiều, hai thống kê này lấy từ tập train. Bước cuối là KMeans. Hai bước biến đổi được viết thành công thức (2.2) và (2.3):
+## 2.3 Định dạng Parquet và phân vùng dữ liệu
+
+Parquet là định dạng lưu trữ theo cột [@parquet]. Dữ liệu được chia thành các row group, trong mỗi row group các giá trị của cùng một cột được lưu liền nhau và nén riêng. Cách lưu này có hai lợi ích cho truy vấn phân tích. Truy vấn chỉ đọc các cột cần dùng thay vì đọc cả dòng. Các giá trị cùng kiểu đứng cạnh nhau nên nén tốt hơn định dạng theo dòng như JSON. Parquet còn ghi giá trị nhỏ nhất và lớn nhất của từng cột trong mỗi row group, nhờ đó bộ đọc bỏ qua được các row group chắc chắn không thỏa điều kiện lọc.
+
+Phân vùng kiểu Hive chia dữ liệu thành các thư mục con theo giá trị của cột phân vùng. Trong đề tài, dữ liệu được phân vùng theo cột ngày dt và cột giờ hour, ví dụ thư mục hour=00 chứa dữ liệu của giờ đầu tiên trong ngày. Khi truy vấn lọc theo cột phân vùng, Spark chỉ liệt kê và đọc các thư mục khớp điều kiện. Cách phân vùng này còn cho phép xử lý lại đúng một số giờ mà không ghi đè cả bảng.
+
+## 2.4 Apache Spark
+
+Spark là nền tảng xử lý dữ liệu phân tán trong bộ nhớ [@zaharia2016]. Một ứng dụng Spark gồm chương trình driver lập kế hoạch thực thi và các executor chạy trên worker để xử lý từng phần dữ liệu. Trình quản lý cụm standalone đi kèm Spark cấp phát lõi và bộ nhớ của worker cho các ứng dụng.
+
+RDD là trừu tượng nền tảng của Spark, biểu diễn một tập phần tử bất biến được chia thành nhiều partition trên cụm. Các phép biến đổi như map hay reduceByKey được thực hiện lười, Spark chỉ chạy khi gặp một hành động cần kết quả. Mỗi RDD ghi lại chuỗi phép biến đổi đã tạo ra nó, nên khi một partition bị mất, Spark tính lại partition đó từ dữ liệu nguồn.
+
+DataFrame bổ sung schema cho dữ liệu phân tán, mỗi cột có tên và kiểu xác định. Spark SQL cho phép truy vấn DataFrame bằng câu lệnh SQL. Câu lệnh SQL và chương trình viết bằng DataFrame API đều được bộ tối ưu Catalyst chuyển thành cùng một dạng kế hoạch logic, tối ưu bằng các luật như đẩy điều kiện lọc xuống nguồn đọc và chỉ đọc cột cần dùng, rồi sinh kế hoạch vật lý để thực thi [@zaharia2016]. Vì vậy hai cách viết cho cùng một phép tính có hiệu năng gần như nhau.
+
+Structured Streaming xem luồng dữ liệu như một bảng không giới hạn liên tục được thêm dòng [@spark_ss; @armbrust2018]. Người lập trình viết truy vấn giống truy vấn trên dữ liệu tĩnh, Spark thực thi truy vấn theo từng lô vi mô, mỗi lô được kích hoạt sau một khoảng thời gian cố định gọi là trigger. Phép gom theo cửa sổ thời gian sự kiện cần giữ trạng thái của các cửa sổ chưa đóng. Watermark quy định độ trễ tối đa của dữ liệu đến muộn, cửa sổ cũ hơn watermark bị đóng và trạng thái được giải phóng. Checkpoint lưu vị trí dữ liệu đã đọc và trạng thái trung gian, nên khi khởi động lại, truy vấn tiếp tục từ chỗ đã dừng. Ở chế độ update, mỗi lô chỉ xuất các cửa sổ có thay đổi. Hàm foreachBatch cho phép xử lý kết quả của mỗi lô vi mô như một DataFrame tĩnh, ví dụ chấm điểm bằng mô hình rồi ghi sang Elasticsearch.
+
+## 2.5 Chất lượng dữ liệu
+
+Log thu thập từ hệ thống thật thường có lỗi. Các vấn đề thường gặp gồm thiếu trường bắt buộc, giá trị sai định dạng, giá trị nằm ngoài danh mục cho phép, giá trị nằm ngoài miền hợp lệ, bản ghi trùng lặp và vi phạm ràng buộc giữa các trường. Với dữ liệu có nhãn, ràng buộc quan trọng nhất là cờ bất thường và nhãn loại tấn công phải nhất quán với nhau.
+
+Nguyên tắc xử lý của đề tài là cách ly thay vì xóa. Dòng lỗi được ghi vào một khu cách ly cùng lý do bị loại và nội dung gốc, nhờ đó có thể truy vết và thống kê theo từng lý do. Mỗi dòng chỉ nhận một lý do theo thứ tự kiểm tra cố định, để tổng số dòng bị loại bằng tổng của các lý do. Các giá trị có thể sửa mà không làm sai lệch ý nghĩa, như khoảng trắng thừa hay chữ hoa chữ thường, được chuẩn hóa và giữ lại.
+
+## 2.6 Đặc trưng theo cửa sổ thời gian
+
+Một request riêng lẻ hiếm khi đủ để kết luận là tấn công. Hành vi bất thường chỉ thể hiện khi xét nhiều request của cùng một nguồn trong một khoảng thời gian. Vì vậy request được gom theo khóa gồm địa chỉ IP và cửa sổ thời gian, mỗi nhóm cho ra một vectơ đặc trưng. Cửa sổ cố định chia trục thời gian thành các đoạn liền nhau không chồng lấn, phù hợp cho xử lý theo lô. Cửa sổ trượt có độ dài cố định nhưng bắt đầu sau mỗi bước trượt ngắn hơn độ dài cửa sổ, nên các cửa sổ chồng lên nhau và kết quả được cập nhật thường xuyên hơn, phù hợp cho xử lý thời gian thực.
+
+Đặc trưng được chia thành ba nhóm. Nhóm đếm gồm số request và số đường dẫn khác nhau. Nhóm tỷ lệ gồm tỷ lệ request có mã 4xx, 5xx, 404, tỷ lệ request POST, tỷ lệ đường dẫn đáng ngờ và tỷ lệ tài nguyên tĩnh. Nhóm kích thước gồm số byte trung bình và lớn nhất. Riêng tốc độ request được tính theo công thức 2.1, trong đó thời gian tính bằng giây và việc cộng thêm một giây tránh chia cho không khi mọi request rơi vào cùng một thời điểm.
+
+$$ burst_rate = n_req / (t_last − t_first + 1) || (2.1)
+
+Các đặc trưng đếm và đặc trưng byte có phân bố lệch mạnh, một số cửa sổ có số request lớn hơn hàng nghìn lần so với số đông. Nếu đưa trực tiếp vào mô hình, các giá trị cực lớn này lấn át những đặc trưng còn lại. Hệ thống biến đổi các đặc trưng này theo công thức 2.2 trước khi chuẩn hóa, các đặc trưng tỷ lệ vốn nằm trong đoạn từ 0 đến 1 được giữ nguyên.
 
 $$ x' = ln(1 + x) || (2.2)
 
-$$ z_j = (x'_j − μ_j) / σ_j || (2.3)
+## 2.7 Chuẩn hóa, thuật toán KMeans và hệ số silhouette
 
-Trong đó x là giá trị gốc của một đặc trưng đếm, tốc độ hoặc dung lượng, còn các đặc trưng tỷ lệ thì giữ nguyên tức là x' = x. x'_j là giá trị của chiều j sau bước (2.2), μ_j và σ_j là trung bình và độ lệch chuẩn của chiều j trên tập train, z_j là giá trị được đưa vào KMeans. Phép ln(1 + x) giúp nén các giá trị rất lớn lại và vẫn tính được khi x = 0.
+KMeans đo khoảng cách Euclid nên đặc trưng có thang đo lớn sẽ chi phối kết quả. Chuẩn hóa theo công thức 2.3 đưa mỗi đặc trưng về trung bình 0 và độ lệch chuẩn 1, trong đó μ và σ là trung bình và độ lệch chuẩn tính trên tập huấn luyện [@spark_features].
 
-KMeans [@lloyd1982] chia các điểm thành k cụm sao cho tổng bình phương khoảng cách từ mỗi điểm tới tâm cụm của nó là nhỏ nhất, theo (2.4):
+$$ z = (x − μ) / σ || (2.3)
 
-$$ J = Σ ‖z_i − m_c(i)‖², lấy tổng theo i = 1..n || (2.4)
+KMeans chia n điểm thành k cụm sao cho tổng bình phương khoảng cách từ mỗi điểm tới tâm cụm của nó nhỏ nhất, theo công thức 2.4 với c_j là tâm của cụm C_j [@lloyd1982]. Thuật toán lặp hai bước gán mỗi điểm vào cụm có tâm gần nhất và tính lại tâm cụm bằng trung bình các điểm trong cụm, cho tới khi tâm cụm không còn thay đổi đáng kể. Spark MLlib khởi tạo tâm cụm bằng phương pháp song song dựa trên KMeans++, giúp kết quả ổn định hơn khởi tạo ngẫu nhiên khi dữ liệu lớn [@bahmani2012; @spark_clustering].
 
-Trong đó n là số cửa sổ train, z_i là vector đã chuẩn hóa của cửa sổ i, c(i) là cụm mà cửa sổ i được gán vào, m_k là tâm của cụm k và ‖·‖ là khoảng cách Euclid. Spark MLlib khởi tạo tâm cụm bằng kmeans||, đây là một biến thể chạy song song của k-means++ [@spark_clustering; @bahmani2012].
+$$ J = Σ_j Σ_{x ∈ C_j} ‖x − c_j‖² || (2.4)
 
-Số cụm k được chọn trong khoảng từ 2 đến 10 dựa theo hệ số silhouette [@rousseeuw1987], tính trên một mẫu tối đa 50.000 cửa sổ của tập train bằng ClusteringEvaluator của Spark [@spark_clustering]:
+Hệ số silhouette đánh giá chất lượng phân cụm mà không cần nhãn [@rousseeuw1987]. Với mỗi điểm i, a_i là khoảng cách trung bình tới các điểm cùng cụm, b_i là khoảng cách trung bình nhỏ nhất tới các điểm của một cụm khác. Hệ số của một điểm tính theo công thức 2.5, nhận giá trị từ âm một đến một. Giá trị gần một cho biết điểm nằm gọn trong cụm của nó và tách xa cụm khác. Hệ số của cả tập là trung bình trên mọi điểm và được dùng để chọn số cụm k.
 
-$$ s(i) = (b(i) − a(i)) / max(a(i), b(i)) || (2.5)
+$$ s_i = (b_i − a_i) / max(a_i, b_i) || (2.5)
 
-Trong đó a(i) là khoảng cách trung bình từ điểm i tới các điểm cùng cụm, b(i) là khoảng cách trung bình nhỏ nhất từ i tới các điểm của một cụm khác. s(i) nằm trong đoạn [−1, 1], và hệ số silhouette của cả tập là trung bình của các s(i). Silhouette đo xem điểm có gần cụm của mình hơn cụm khác hay không, tức là nó đánh giá cấu trúc cụm chứ không đo trực tiếp khả năng phát hiện tấn công.
+## 2.8 CBLOF, ngưỡng phân vị và các độ đo đánh giá
 
-Toàn bộ phần tiền xử lý nằm chung trong một PipelineModel. Bên streaming chỉ cần nạp lại model này là dùng đúng trung bình và độ lệch chuẩn đã học, không phải fit lại scaler cho từng micro-batch.
+CBLOF xác định điểm bất thường dựa trên kết quả phân cụm [@he2003]. Các cụm được chia thành cụm lớn và cụm nhỏ, giả định rằng hành vi bình thường chiếm số đông nên tạo thành các cụm lớn. Trong đề tài, cụm lớn là cụm chứa từ 5 % số điểm trở lên. Điểm bất thường của một cửa sổ x được tính theo công thức 2.6 nếu x thuộc cụm lớn và theo công thức 2.7 nếu x thuộc cụm nhỏ, trong đó c_x là tâm cụm chứa x, L là tập tâm của các cụm lớn và d là khoảng cách Euclid trên dữ liệu đã chuẩn hóa.
 
-## 2.6 Chấm điểm bất thường theo CBLOF
+$$ score(x) = d(x, c_x) || (2.6)
 
-Các phương pháp phát hiện bất thường dựa trên phân cụm thường giả định là dữ liệu bình thường nằm trong các cụm lớn và dày, còn dữ liệu bất thường thì nằm trong cụm nhỏ hoặc nằm xa tâm cụm [@chandola2009]. Cách đơn giản nhất là lấy khoảng cách từ mỗi điểm tới tâm cụm của chính nó làm điểm bất thường. Nhưng cách này bị hỏng khi các cửa sổ tấn công giống nhau và tự gom lại thành một cụm nhỏ, lúc đó điểm tấn công nào cũng nằm sát tâm cụm của nó nên điểm lại thấp.
+$$ score(x) = min_{c ∈ L} d(x, c) || (2.7)
 
-CBLOF là viết tắt của Cluster-Based Local Outlier Factor, do He và cộng sự đề xuất [@he2003], ý tưởng là tách ra cụm lớn và cụm nhỏ. Cụm lớn là đại diện cho hành vi phổ biến. Điểm nào thuộc cụm lớn thì đem so với tâm cụm của nó, còn điểm thuộc cụm nhỏ thì đem so với tâm của cụm lớn gần nhất. Làm vậy thì cả một nhóm nhỏ khác xa hành vi phổ biến sẽ bị điểm cao. Điểm mà nhóm dùng được tính theo (2.6) và (2.7):
+Lý do không dùng khoảng cách tới tâm cụm của chính điểm đó cho mọi trường hợp là các cửa sổ tấn công giống nhau thường tự gom thành một cụm nhỏ. Khi đó khoảng cách từ cửa sổ tấn công tới tâm cụm của nó lại nhỏ và điểm bất thường bị đánh giá thấp. Đo khoảng cách tới cụm lớn gần nhất phản ánh đúng mức độ lệch của cửa sổ so với hành vi bình thường.
 
-$$ score(i) = ‖z_i − m_r(i)‖ || (2.6)
+Ngưỡng θ được chọn bằng phân vị 99 của điểm trên tập huấn luyện. Cửa sổ có điểm lớn hơn θ bị gắn là bất thường. Cách chọn này không dùng nhãn, tương ứng giả định khoảng một phần trăm cửa sổ của dữ liệu huấn luyện là bất thường.
 
-$$ r(i) = c(i) nếu c(i) ∈ L, ngược lại r(i) = argmin_{k ∈ L} ‖z_i − m_k‖ || (2.7)
-
-Trong đó L là tập các cụm lớn, r(i) là cụm tham chiếu của cửa sổ i và được lưu ở cột ref_cluster, argmin_{k ∈ L} là chọn ra cụm lớn k có khoảng cách nhỏ nhất, các ký hiệu khác giống như ở (2.4).
-
-Trong code thì cụm lớn là cụm chiếm từ 5% số cửa sổ train trở lên, và lúc nào cũng giữ ít nhất một cụm lớn. Công thức gốc trong [@he2003] có nhân khoảng cách với kích thước cụm, còn code của nhóm chỉ giữ phần khoảng cách như (2.6). Cửa sổ nào có dưới 3 request thì được gán điểm 0, vì chỉ có một hai request thì các tỷ lệ rất dễ nhảy lên 100% và gây báo động giả. Ngoài điểm ra thì code còn ghi lại cluster, ref_cluster và top_feature, top_feature là chiều có bình phương độ lệch lớn nhất, dùng để giải thích tại sao cửa sổ bị đánh dấu.
-
-## 2.7 Ngưỡng và độ đo đánh giá
-
-Ngưỡng cảnh báo θ là phân vị 99 của điểm trên tập train, chỉ tính những cửa sổ có ít nhất 3 request. Cửa sổ nào có score(i) > θ thì bị cảnh báo. Đặt ngưỡng kiểu này thì không cần nhãn, nên dùng được cho dữ liệu thật. Tập train cũng không bị lọc bỏ tấn công bằng nhãn.
-
-Với simulator thì một cửa sổ được tính là bất thường nếu trong cửa sổ có ít nhất một request tấn công. Các độ đo được tính theo (2.8) đến (2.11):
+Khi có nhãn để đánh giá, kết quả dự đoán được so với nhãn thật thành bốn đại lượng TP, FP, FN, TN. Các độ đo dùng trong báo cáo tính theo công thức 2.8 đến 2.11. Với dữ liệu mất cân bằng như log, trong đó cửa sổ bất thường chỉ chiếm phần nhỏ, đường precision recall và diện tích dưới đường này phản ánh chất lượng xếp hạng tốt hơn đường ROC [@davis2006].
 
 $$ Precision = TP / (TP + FP) || (2.8)
 
 $$ Recall = TP / (TP + FN) || (2.9)
 
-$$ F1 = 2 × Precision × Recall / (Precision + Recall) || (2.10)
+$$ F1 = 2 · Precision · Recall / (Precision + Recall) || (2.10)
 
 $$ FPR = FP / (FP + TN) || (2.11)
 
-Trong đó TP là số cửa sổ có tấn công và bị cảnh báo, FP là số cửa sổ bình thường mà bị cảnh báo, FN là số cửa sổ có tấn công mà không bị cảnh báo, TN là số cửa sổ bình thường và không bị cảnh báo. Precision cho biết trong số cảnh báo thì bao nhiêu phần là đúng, Recall cho biết bắt được bao nhiêu phần tấn công, F1 là trung bình điều hòa của hai cái trên, còn FPR là tỷ lệ cửa sổ bình thường bị báo nhầm.
+## 2.9 Phát hiện giờ lỗi tăng đột biến bằng z score
 
-PR-AUC là diện tích nằm dưới đường precision–recall khi thay đổi ngưỡng. Khi dữ liệu bị lệch lớp nhiều thì đường precision–recall cho nhiều thông tin hơn là đường ROC [@davis2006]. Ở đồ án này FPR rất nhỏ nhưng precision vẫn có thể chỉ ở mức trung bình, nên phải đọc các độ đo cùng với nhau.
+Bên cạnh mô hình theo IP, đề tài phát hiện các giờ có tỷ lệ lỗi tăng bất thường trên toàn máy chủ. Gọi r_h là tỷ lệ request lỗi trong giờ h. Điểm z của giờ h được tính theo công thức 2.12, trong đó trung bình và độ lệch chuẩn mẫu tính trên mọi giờ của cùng một nguồn dữ liệu.
 
-## 2.8 Elasticsearch và Kibana
+$$ z_h = (r_h − mean(r)) / std(r) || (2.12)
 
-Elasticsearch lưu dữ liệu thành các document nằm trong index [@es_index], hỗ trợ tìm kiếm, lọc và tổng hợp. Mapping quy định kiểu của từng trường để tìm kiếm và aggregation ra đúng ý nghĩa [@es_mapping]. Trường ip được map kiểu keyword [@es_keyword] vì dữ liệu NASA có chỗ là hostname chứ không phải IP. Các trường event_time, window_start, detected_at dùng kiểu date, còn score và các tỷ lệ là số thực. Khi index vào một ID đã có rồi thì Elasticsearch cập nhật lại document đó và tăng version lên [@es_index], nhóm dựa vào điểm này để ghi lại cùng một cửa sổ mà không bị sinh ra bản sao.
+Một giờ được xem là đột biến khi z từ 3 trở lên và giờ đó có ít nhất 50 request. Điều kiện số request tối thiểu loại bỏ các giờ có rất ít request, vốn có tỷ lệ lỗi dao động mạnh do ngẫu nhiên.
 
-Kibana dùng data view để truy vấn index và làm dashboard [@kb_dataview]. Nhóm dùng Lens [@kb_lens] để dựng các KPI, biểu đồ theo thời gian, phân bố status, top client và top path. Luật cảnh báo loại Elasticsearch query [@kb_esquery] chạy trên cơ chế alerting của Kibana [@kb_alerting], cứ đến lịch thì nó chạy, đếm số document thỏa điều kiện và khi điều kiện đúng thì thực thi action.
+## 2.10 Elasticsearch và Kibana
 
-# CHƯƠNG 3. THIẾT KẾ KIẾN TRÚC VÀ CÀI ĐẶT HỆ THỐNG
+Elasticsearch là hệ thống lưu trữ và tìm kiếm phân tán. Dữ liệu được lưu thành các document JSON trong index, mỗi document có một mã định danh [@es_index]. Mapping khai báo kiểu của từng trường [@es_mapping]. Trường kiểu keyword lưu nguyên giá trị, dùng cho lọc chính xác và gom nhóm như mã trạng thái hay địa chỉ IP [@es_keyword]. Thư viện Elasticsearch for Apache Hadoop cung cấp connector để Spark ghi DataFrame vào Elasticsearch song song từ các executor [@es_hadoop].
 
-## 3.1 Kiến trúc tổng thể
+Kibana là công cụ trực quan hóa dữ liệu của Elasticsearch. Data view xác định tập index và trường thời gian mà dashboard truy vấn [@kb_dataview]. Lens dựng biểu đồ bằng cách kéo thả trường dữ liệu [@kb_lens]. Luật truy vấn Elasticsearch chạy một truy vấn theo chu kỳ và kích hoạt hành động khi số document thỏa điều kiện [@kb_esquery]. Cơ chế alerting của Kibana quản lý lịch chạy, trạng thái và lịch sử của các luật [@kb_alerting].
 
-Hệ thống có hai luồng và hai luồng này dùng chung hàm đặc trưng, như trong Hình 3.1. Luồng batch đọc log từ HDFS, làm sạch, tính đặc trưng, huấn luyện và chấm điểm, sau đó đẩy kết quả sang Elasticsearch. Luồng streaming thì đọc file log mới, tính đặc trưng theo cửa sổ trượt, chấm điểm bằng model đã huấn luyện rồi ghi cảnh báo vào Elasticsearch. Kibana đọc từ Elasticsearch để vẽ dashboard và chạy luật cảnh báo.
+# CHƯƠNG 3. XÂY DỰNG ỨNG DỤNG, TRỰC QUAN HÓA DỮ LIỆU
 
-![Hình 3.1. Kiến trúc tổng thể của hệ thống](images/kien_truc_tong_the.png)
+## 3.1 Kiến trúc tổng thể và môi trường
 
-Các dịch vụ chạy trong Docker Compose được liệt kê ở Bảng 3.1. Spark job nào cũng được submit lên spark://spark-master:7077, nhóm không chạy local mode.
+Hình 3.1 trình bày kiến trúc tổng thể của hệ thống. Log NASA và log của bộ sinh được đưa vào HDFS. Spark đọc dữ liệu thô, làm sạch rồi ghi tầng silver. Từ silver, Spark trích đặc trưng theo cửa sổ và thống kê lỗi bằng Spark SQL, kết quả ghi vào tầng gold. Mô hình KMeans và CBLOF đọc đặc trưng ở gold, ghi lại điểm và cảnh báo vào gold. Job xuất dữ liệu đọc gold và silver trên HDFS rồi ghi sang Elasticsearch để Kibana và trang giám sát truy vấn. Nhánh thời gian thực nhận luồng log từ bộ phát log, dùng Structured Streaming tính đặc trưng trên cửa sổ trượt, nạp mô hình đã chốt để chấm điểm và ghi cảnh báo thẳng sang Elasticsearch.
 
-TABLE Bảng 3.1. Các dịch vụ của hệ thống
-| Dịch vụ | Phiên bản | Vai trò | Cổng giao diện |
-| Spark master, Spark worker | 3.5.8 | Chạy job ingest, đặc trưng, mô hình, streaming, worker có 4 lõi | 8080, 8081, 4040 |
-| HDFS NameNode, DataNode | Hadoop 3.2.1 | Lưu data lake /lake | 9870 |
-| Elasticsearch | 8.19.14 | Lưu log, đặc trưng, cảnh báo phục vụ truy vấn | 9200 |
-| Kibana | 8.19.14 | Dashboard và luật cảnh báo | 5601 |
-| Trung tâm giám sát | Python 3, thư viện chuẩn | Trang demo tiếng Việt | 8765 |
+![Hình 3.1. Kiến trúc tổng thể của hệ thống](images/kien_truc_2026-12-05.png)
+
+Toàn bộ hạ tầng chạy bằng Docker Compose trên một máy tính, gồm các container Spark master, Spark worker, NameNode, DataNode, Elasticsearch và Kibana. Ảnh Docker của Spark được bổ sung thư viện NumPy, pandas, PyArrow và connector Elasticsearch để mọi job chạy được trên cụm. Mọi job đều được gửi lên cụm Spark standalone qua Spark master, không chạy ở chế độ local. Bảng 3.1 liệt kê phiên bản và cấu hình của từng thành phần.
+
+TABLE Bảng 3.1. Môi trường thực hiện
+| Thành phần | Phiên bản | Cấu hình |
+| Apache Spark | 3.5.8, Java 17, Python 3 | Một master, một worker 2 lõi và 2 GB bộ nhớ, 16 partition khi shuffle |
+| Hadoop HDFS | 3.2.1 | Một NameNode, một DataNode, hệ số nhân bản 1 |
+| Elasticsearch | 8.19.14 | Một nút |
+| Kibana | 8.19.14 | Hai dashboard, một luật cảnh báo |
+| Trang giám sát | Python 3, thư viện chuẩn | Chạy trên máy cục bộ |
+
+Hình 3.2 là giao diện Spark master sau lần chạy toàn bộ pipeline ngày 05/12/2026. Cụm có một worker với 2 lõi và 2 GB bộ nhớ, danh sách bên dưới là các ứng dụng đã hoàn thành.
+
+![Hình 3.2. Giao diện Spark master với một worker và các ứng dụng đã chạy](images/spark_apps_2026-12-05.png)
 
 ## 3.2 Thu thập và làm sạch dữ liệu
 
 ### 3.2.1 Log NASA
 
-Log NASA được tải về bằng scripts/download_nasa.ps1 và để trong data/raw/nasa. Job ingest_nasa.py đọc log nén bằng regex CLF, đổi timestamp về UTC rồi ghi ra silver Parquet, tên cột được đặt giống với simulator là event_time, ip, method, path, status_code, bytes_out. Khi làm sạch thì nhóm quyết định như sau:
+Tệp log NASA nén gzip được đưa lên tầng raw của HDFS. Job ingest log NASA đọc tệp trực tiếp từ HDFS. Tệp gzip không chia nhỏ được nên Spark chỉ đọc bằng một partition, job chia lại dữ liệu thành 16 partition trước các bước xử lý tiếp theo để tận dụng các lõi của worker.
 
-- Dòng nào không khớp CLF hoặc request không bắt đầu bằng HTTP method thì bị đưa vào silver/_rejected kèm theo lý do, chứ không xóa đi mà không báo.
-- Request kiểu HTTP/0.9 bị thiếu protocol thì vẫn giữ, protocol để null.
-- Request có dấu cách hoặc có rác trong đường dẫn thì vẫn giữ và gắn cờ request_inconsistent.
-- Trường bytes bằng "-" thì được thay bằng 0 và gắn cờ bytes_missing, trường hợp này hay gặp ở các response 304 và 302 không có body.
-- Dòng trùng hoàn toàn thì vẫn giữ lại, vì cùng một host gửi hai request thật trong cùng một giây là chuyện bình thường, nếu xóa đi thì số request và burst_rate sẽ bị sai. Số dòng trùng chỉ được đếm ra để báo cáo.
+Mỗi dòng được tách trường bằng biểu thức chính quy theo định dạng CLF. Dòng không hợp lệ được gán đúng một lý do loại theo thứ tự kiểm tra cố định. Đầu tiên là dòng không khớp mẫu CLF. Tiếp theo là dòng request không bắt đầu bằng một phương thức HTTP hợp lệ hoặc thiếu đường dẫn. Cuối cùng là thời điểm không đọc được. Trong 1.891.715 dòng đọc vào, 6 dòng bị loại và ghi vào khu cách ly, gồm 5 dòng có request sai dạng và 1 dòng không khớp mẫu CLF. Tầng silver nhận 1.891.709 dòng.
 
-Kết quả là đọc được 1.891.715 dòng, ghi vào silver 1.891.709 dòng, loại 6 dòng gồm 5 request sai định dạng và 1 dòng bị cắt cụt. Có 835 dòng trùng được giữ lại, 19.721 dòng thiếu số byte được gắn cờ, 3.732 request HTTP/0.9 và 974 request có đường dẫn không nhất quán. Dữ liệu có khoảng 79.433 host khác nhau, con số này ước lượng bằng approx_count_distinct, thời gian từ 01/07/1995 04:00 đến 28/07/1995 17:32 UTC.
+Một số dòng có điểm khác thường nhưng vẫn là request thật, nên được giữ lại và đánh dấu thay vì loại bỏ. Có 3.732 request kiểu HTTP/0.9 không ghi phiên bản giao thức, 974 request có đường dẫn chứa dấu cách, 19.721 dòng không có số byte và được gán số byte bằng 0. Có 835 dòng trùng tuyệt đối với một dòng khác. Log NASA chỉ ghi thời điểm đến từng giây nên nhiều request giống nhau trong cùng một giây là traffic thật, vì vậy các dòng này được giữ lại và chỉ được đếm. Phản hồi lớn nhất là 6.823.936 byte, không có phản hồi nào trên 10 MB.
+
+Thời điểm của mỗi request được chuyển về giờ UTC, sau đó dữ liệu được phân vùng theo ngày và giờ. Silver NASA có 662 phân vùng, ứng với 662 giờ có dữ liệu. Bảng 3.2 tổng hợp kết quả làm sạch log NASA.
+
+TABLE Bảng 3.2. Kết quả làm sạch log NASA
+| Chỉ số | Số dòng | Cách xử lý |
+| Dòng đọc từ HDFS | 1.891.715 | |
+| Request sai dạng | 5 | Loại, ghi vào khu cách ly |
+| Dòng không khớp mẫu CLF | 1 | Loại, ghi vào khu cách ly |
+| Dòng vào tầng silver | 1.891.709 | |
+| Request HTTP/0.9 không ghi phiên bản giao thức | 3.732 | Giữ, đánh dấu |
+| Đường dẫn chứa dấu cách | 974 | Giữ, đánh dấu |
+| Thiếu số byte | 19.721 | Giữ, gán số byte bằng 0 |
+| Dòng trùng tuyệt đối | 835 | Giữ, chỉ đếm |
+
+Về phân bố, log NASA có 1.887.646 request GET, 3.952 request HEAD và 111 request POST. Mã 200 chiếm 1.701.534 request, mã 304 có 132.627 request và mã 302 có 46.573 request. Các mã lỗi gồm 10.845 request mã 404, 54 request mã 403, 62 request mã 500 và 14 request mã 501. Hình 3.3 cho thấy số request mỗi giờ theo từng nhóm mã trạng thái trong cả tháng.
+
+![Hình 3.3. Số request mỗi giờ theo nhóm mã trạng thái của log NASA](../data/reports/figures/nasa_requests_per_hour.png)
 
 ### 3.2.2 Log mô phỏng
 
-generator/simulate.py sinh traffic bình thường theo phiên của người đọc bài viết, có mô phỏng cache HIT/MISS, sau đó chèn thêm bốn injector tấn công là brute_force, sqli, scan và ddos. Mọi chỗ ngẫu nhiên đều đi qua random.Random có nhận seed, nên cùng tham số thì lần nào cũng sinh ra đúng dữ liệu đó. Bộ dữ liệu đánh giá được sinh bằng lệnh python -m generator.simulate --minutes 1440 --rate 12 --attack-repeat 30 --start 2026-01-10T00:00:00Z --seed 42, nghĩa là 24 giờ traffic và mỗi kiểu tấn công lặp lại 30 lần để tập test có đủ mẫu.
+Job ingest log mô phỏng đọc tệp JSONL ở tầng bronze với schema cố định theo hợp đồng log, không để Spark tự suy schema. Nhờ vậy một dòng sai kiểu không làm thay đổi kiểu của cả cột. Mỗi dòng đi qua các bước kiểm tra theo thứ tự dưới đây và chỉ nhận một lý do loại.
+
+- Bước 1. Loại dòng JSON hỏng, nhận ra qua cột chứa bản ghi không đọc được.
+- Bước 2. Chuẩn hóa cách viết, gồm cắt khoảng trắng thừa ở thời điểm và địa chỉ IP, viết hoa phương thức và trạng thái cache, viết thường loại sự kiện và nhãn tấn công. Đường dẫn và user agent không bị sửa vì đó là bằng chứng của tấn công.
+- Bước 3. Loại dòng thiếu trường bắt buộc.
+- Bước 4. Loại dòng có thời điểm sai định dạng ISO 8601 theo giờ UTC với độ chính xác mili giây.
+- Bước 5. Loại dòng có giá trị ngoài danh mục cho phép, ví dụ phương thức hoặc trạng thái cache lạ.
+- Bước 6. Loại dòng có giá trị ngoài miền, gồm mã trạng thái ngoài khoảng từ 100 đến 599, độ trễ hoặc số byte âm.
+- Bước 7. Loại dòng vi phạm ràng buộc nhãn. Cờ bất thường bật khi và chỉ khi nhãn là một trong bốn loại tấn công.
+- Bước 8. Khử trùng theo mã truy vết của request.
+- Bước 9. Kiểm tra lại tập dữ liệu sạch. Nếu còn vi phạm, job dừng và không ghi tầng silver.
+
+Dòng bị loại được ghi vào khu cách ly kèm lý do và nội dung gốc trước khi chuẩn hóa. Với bộ dữ liệu mô phỏng chính, job đọc 1.065.283 dòng từ HDFS và ghi đủ 1.065.283 dòng vào silver. Không có dòng nào bị loại, bị trùng hay phải chuẩn hóa. Bước kiểm tra lại cho kết quả 0 vi phạm, 0 dòng thiếu thời điểm sự kiện và 0 mã truy vết bị trùng. Silver mô phỏng có 25 phân vùng ngày và giờ.
+
+### 3.2.3 Kiểm chứng bước làm sạch bằng dữ liệu bẩn có đáp án
+
+Bộ dữ liệu mô phỏng chính không có dòng lỗi, nên kết quả ở mục 3.2.2 chưa chứng minh được bước làm sạch hoạt động đúng. Nhóm bổ sung một bộ chèn lỗi có kiểm soát vào bộ sinh log. Bộ này chèn vào một tập log nhỏ các dòng lỗi thuộc từng loại, mỗi dòng chỉ mang một lỗi, đồng thời xuất một tệp đáp án ghi số dòng lỗi đã chèn theo từng loại. Tập dữ liệu bẩn có 8.121 dòng. Bảng 3.3 trình bày số dòng sau từng bước của job ingest.
+
+TABLE Bảng 3.3. Số dòng sau từng bước làm sạch trên tập dữ liệu bẩn
+| Bước | Số dòng bị loại | Số dòng còn lại |
+| Đọc tầng bronze | 0 | 8.121 |
+| Loại dòng JSON hỏng | 30 | 8.091 |
+| Chuẩn hóa cách viết | 0 | 8.091 |
+| Loại dòng thiếu trường bắt buộc | 30 | 8.061 |
+| Loại dòng có thời điểm sai định dạng | 30 | 8.031 |
+| Loại dòng có giá trị ngoài danh mục | 30 | 8.001 |
+| Loại dòng có giá trị ngoài miền | 30 | 7.971 |
+| Loại dòng vi phạm ràng buộc nhãn | 29 | 7.942 |
+| Khử trùng theo mã truy vết | 29 | 7.913 |
+| Kiểm tra lại tập sạch | 0 | 7.913 |
+| Ghi tầng silver | 0 | 7.913 |
+
+Tổng cộng 179 dòng bị loại vào khu cách ly và 29 bản trùng bị bỏ. Có 29 dòng sai cách viết được chuẩn hóa và giữ lại, tầng silver nhận 7.913 dòng. Một script đối chiếu so sánh báo cáo chất lượng dữ liệu của job với tệp đáp án. Cả 13 phép so khớp đều trùng, gồm số dòng loại theo từng lý do, số bản trùng, số dòng chuẩn hóa, số dòng đọc, số dòng silver và ba chỉ số của bước kiểm tra lại. Kết quả đối chiếu là đạt.
+
+## 3.3 Lưu trữ và xử lý trên HDFS
+
+Hồ dữ liệu trên HDFS nằm dưới một thư mục gốc chung, chia thành bốn tầng raw, bronze, silver và gold như Hình 3.4. Tầng gold chứa bảng đặc trưng, điểm, cảnh báo, kết quả thống kê lỗi và mô hình đã chốt như Hình 3.5. Các thư mục có tên bắt đầu bằng dấu gạch dưới là bản lưu của lần chạy trước và vùng tạm.
+
+![Hình 3.4. Các tầng của hồ dữ liệu trên HDFS](images/hdfs_lake_2026-12-05.png)
+
+![Hình 3.5. Nội dung tầng gold trên HDFS](images/hdfs_gold_2026-12-05.png)
+
+Toàn bộ job xử lý theo lô đọc và ghi trực tiếp đường dẫn HDFS. Một script điều phối chạy lần lượt các bước, từ đưa dữ liệu thô lên HDFS tới chấm điểm. Khi ghi đè một thư mục, script ghi dữ liệu mới vào vùng tạm, chuyển bản cũ sang thư mục lịch sử rồi mới đổi tên vùng tạm thành thư mục chính thức. Nhờ vậy một lần chạy lỗi giữa chừng không làm mất dữ liệu đang dùng. Sau khi chạy xong, script so số dòng của từng tầng với bộ số liệu chính thức. Lần chạy ngày 05/12/2026 khớp toàn bộ, không có dòng lệch. Nếu có dòng lệch, script dừng trước bước xuất sang Elasticsearch. Bảng 3.4 trình bày số dòng ở từng tầng.
+
+TABLE Bảng 3.4. Số dòng và số phân vùng ở từng tầng trên HDFS
+| Dữ liệu | Log NASA | Log mô phỏng |
+| Dòng đọc vào | 1.891.715 | 1.065.283 |
+| Dòng trong khu cách ly | 6 | 0 |
+| Dòng ở tầng silver | 1.891.709 | 1.065.283 |
+| Phân vùng ngày và giờ ở silver | 662 | 25 |
+| Cửa sổ đặc trưng ở tầng gold | 358.687 | 238.295 |
+| Phân vùng ngày của bảng đặc trưng | 28 | 2 |
+| Cảnh báo ở tầng gold | 2.423 | 2.069 |
+
+Bảng 3.5 trình bày thời gian của chín bước trong lần chạy toàn bộ pipeline. Tổng thời gian là 440,0 giây. Bước ingest NASA chiếm lâu nhất vì phải giải nén tệp gzip bằng một luồng đọc và tách trường bằng biểu thức chính quy trên 1.891.715 dòng.
+
+TABLE Bảng 3.5. Thời gian từng bước của pipeline trên HDFS
+| Bước | Nội dung | Thời gian, giây |
+| 1 | Đưa log NASA thô lên HDFS | 12,8 |
+| 2 | Đưa bronze mô phỏng lên HDFS | 64,9 |
+| 3 | Ingest log NASA | 168,0 |
+| 4 | Ingest log mô phỏng | 56,6 |
+| 5 | Trích đặc trưng NASA | 33,0 |
+| 6 | Chấm điểm NASA | 39,5 |
+| 7 | Trích đặc trưng mô phỏng | 27,4 |
+| 8 | Chấm điểm mô phỏng | 26,4 |
+| 9 | Đưa mô hình đã chốt lên HDFS | 11,4 |
+| | Tổng | 440,0 |
+
+Về dung lượng, thư mục bronze của dữ liệu mô phỏng chiếm 529,6 MB, silver mô phỏng 77,3 MB và silver NASA 27,3 MB. Kết quả kiểm tra hệ thống tệp sau khi chạy cho trạng thái HEALTHY, thư mục hồ dữ liệu có 1.762 tệp và 1.732 block, không có block thiếu, block hỏng hay block thiếu bản sao. Cụm có một DataNode với hệ số nhân bản 1.
+
+Các job xử lý theo lô tuân theo ba quy ước để chạy lại an toàn. Thứ nhất, job tắt chức năng tự suy kiểu của cột phân vùng, nếu không Spark đọc thư mục giờ 00 thành số 0 và làm lệch đường dẫn khi ghi lại. Thứ hai, job dùng chế độ ghi đè phân vùng động, nên khi xử lý lại một vài giờ chỉ các phân vùng đó bị thay thế. Thứ ba, dữ liệu được chia lại theo ngày và giờ trước khi ghi để mỗi phân vùng có ít tệp, tránh tạo nhiều tệp nhỏ làm tăng tải cho NameNode.
+
+## 3.4 Trích xuất đặc trưng
+
+Job trích đặc trưng đọc silver trên HDFS, gom request theo địa chỉ IP và cửa sổ cố định 5 phút, rồi tính đặc trưng cho mỗi cặp IP và cửa sổ. Phần tính đặc trưng nằm trong một hàm dùng chung cho cả nhánh xử lý theo lô và nhánh thời gian thực, nên mô hình huấn luyện trên dữ liệu lô nhận đúng cùng loại đặc trưng khi chạy trên luồng. Kết quả gồm 238.295 cửa sổ của dữ liệu mô phỏng và 358.687 cửa sổ của log NASA.
+
+Mô hình dùng 11 đặc trưng cốt lõi, gọi là bộ CORE, chỉ cần các trường có ở cả hai nguồn dữ liệu nên áp dụng được cho log NASA. Bảng 3.6 mô tả bộ đặc trưng này. Dữ liệu mô phỏng có thêm năm đặc trưng gồm tỷ lệ mã 401, tỷ lệ cache MISS, độ trễ trung bình, độ trễ phân vị 95 và tỷ lệ user agent của công cụ tự động. Bộ mười sáu đặc trưng này gọi là EXTENDED, chỉ dùng để so sánh ở mục 3.6.
+
+TABLE Bảng 3.6. Mười một đặc trưng CORE theo cửa sổ
+| Đặc trưng | Ý nghĩa | Hành vi nhắm tới |
+| n_req | Số request trong cửa sổ | DDoS, dò mật khẩu |
+| burst_rate | Số request mỗi giây trong khoảng có request, theo công thức 2.1 | DDoS |
+| n_distinct_paths | Số đường dẫn khác nhau | Dò quét |
+| ratio_4xx | Tỷ lệ request có mã 4xx | Dò quét, dò mật khẩu |
+| ratio_5xx | Tỷ lệ request có mã 5xx | Chèn SQL, DDoS |
+| ratio_404 | Tỷ lệ request có mã 404 | Dò quét |
+| ratio_post | Tỷ lệ request POST | Dò mật khẩu |
+| ratio_sus_path | Tỷ lệ đường dẫn chứa mẫu chèn SQL hoặc trỏ tới tệp nhạy cảm | Chèn SQL, dò quét |
+| ratio_static | Tỷ lệ request tới tài nguyên tĩnh như CSS, JavaScript, ảnh | Công cụ tự động không tải tài nguyên tĩnh |
+| mean_bytes | Số byte trả về trung bình | Phản hồi bất thường |
+| max_bytes | Số byte trả về lớn nhất | Phản hồi bất thường |
+
+Số đường dẫn khác nhau được tính bằng hàm đếm phân biệt xấp xỉ, vì Structured Streaming không hỗ trợ đếm phân biệt chính xác trong phép gom có trạng thái. Dùng cùng một hàm cho cả hai nhánh giúp đặc trưng của lô và luồng không lệch nhau. Cửa sổ có ít hơn 3 request không được chấm điểm, vì các tỷ lệ tính trên một hoặc hai request dao động quá mạnh.
+
+## 3.5 Thống kê lỗi bằng Spark SQL
+
+Job thống kê lỗi đọc silver của hai nguồn trên HDFS, gộp thành một view tạm chung rồi chạy 7 câu lệnh Spark SQL. Kết quả được ghi thành Parquet ở tầng gold trên HDFS và thành tệp CSV trong thư mục báo cáo để vẽ hình. Câu lệnh thứ nhất đếm request theo nhóm mã trạng thái và tính tỷ lệ lỗi của từng nguồn.
+
+```sql
+SELECT source,
+       COUNT(*)                                                   AS requests,
+       SUM(CASE WHEN status_code BETWEEN 200 AND 299 THEN 1 ELSE 0 END) AS status_2xx,
+       SUM(CASE WHEN status_code BETWEEN 300 AND 399 THEN 1 ELSE 0 END) AS status_3xx,
+       SUM(CASE WHEN status_code BETWEEN 400 AND 499 THEN 1 ELSE 0 END) AS status_4xx,
+       SUM(CASE WHEN status_code >= 500 THEN 1 ELSE 0 END)              AS status_5xx,
+       SUM(CASE WHEN status_code >= 400 THEN 1 ELSE 0 END) / COUNT(*)   AS error_rate
+FROM logs_all
+GROUP BY source
+ORDER BY source
+```
 
-Job ingest_http_access.py đọc JSONL bằng schema cố định, khử trùng theo trace_id, kiểm tra contract và đưa dòng lỗi vào silver/_rejected. Kết quả là 1.065.283 dòng được ingest vào silver, không có dòng trùng, không có JSON lỗi và không có dòng nào vi phạm contract.
+Kết quả ở Bảng 3.7 và Hình 3.6. Tỷ lệ lỗi của log NASA chỉ 0,58 %, chủ yếu là mã 404. Log mô phỏng có tỷ lệ lỗi 9,55 %, cao hơn vì bộ sinh chủ động tạo lỗi cho cả traffic bình thường và traffic tấn công.
 
-Cả hai job ingest đều tắt partitionColumnTypeInference để hour=00 không bị đọc thành 0, và dùng partitionOverwriteMode=dynamic để khi chạy lại thì chỉ ghi đè đúng partition đó.
+TABLE Bảng 3.7. Số request theo nhóm mã trạng thái và tỷ lệ lỗi của hai nguồn
+| Nguồn | Request | 2xx | 3xx | 4xx | 5xx | Tỷ lệ lỗi |
+| NASA | 1.891.709 | 1.701.534 | 179.200 | 10.899 | 76 | 0,58 % |
+| Mô phỏng | 1.065.283 | 932.824 | 30.725 | 74.689 | 27.045 | 9,55 % |
 
-## 3.3 Lưu trữ trên HDFS
+![Hình 3.6. Tỷ lệ request theo nhóm mã trạng thái của hai nguồn](../data/reports/figures/errors_status_by_source.png)
 
-Luồng lưu trữ đi như sau: simulator JSONL → HDFS /lake/bronze/http_access → Spark ingest → HDFS /lake/silver/http_access → Spark export → Elasticsearch. Đường dẫn được truyền vào job qua tham số nên job chạy được cả trên thư mục local lẫn hdfs://namenode:9000/lake/.... Hình 3.2 là thư mục /lake trên giao diện NameNode, có các tầng raw, bronze, silver và gold.
+Câu lệnh thứ hai tính tỷ lệ lỗi theo từng giờ và điểm z theo công thức 2.12, dùng hàm cửa sổ của SQL để tính trung bình và độ lệch chuẩn trong cùng nguồn. Một giờ được đánh dấu đột biến khi z từ 3 trở lên và có ít nhất 50 request.
 
-![Hình 3.2. Thư mục /lake trên HDFS, chụp ngày 13/10/2026](images/hdfs_lake_crop.png)
+```sql
+WITH hourly AS (
+    SELECT source,
+           date_trunc('hour', event_time)                                   AS hour_ts,
+           COUNT(*)                                                         AS requests,
+           SUM(CASE WHEN status_code BETWEEN 400 AND 499 THEN 1 ELSE 0 END) AS errors_4xx,
+           SUM(CASE WHEN status_code >= 500 THEN 1 ELSE 0 END)              AS errors_5xx
+    FROM logs_all
+    GROUP BY source, date_trunc('hour', event_time)
+),
+rated AS (
+    SELECT *, (errors_4xx + errors_5xx) / requests AS error_rate
+    FROM hourly
+),
+scored AS (
+    SELECT *,
+           (error_rate - AVG(error_rate) OVER w) / STDDEV(error_rate) OVER w AS z_score
+    FROM rated
+    WINDOW w AS (PARTITION BY source)
+)
+SELECT *, (z_score >= 3.0 AND requests >= 50) AS is_spike
+FROM scored
+ORDER BY source, hour_ts
+```
 
-Cấu hình dfs.replication phải truyền ở phía Spark client. Nếu chỉ đặt replication=1 ở NameNode thì Hadoop client bên Spark vẫn dùng mặc định là 3. Script run_on_hdfs.ps1 có truyền spark.hadoop.dfs.replication=1 để cụm chỉ có một DataNode không bị báo thiếu replica.
+Log NASA có 9 giờ đột biến trong 662 giờ. Hình 3.7 biểu diễn tỷ lệ lỗi theo giờ và đánh dấu các giờ đột biến. Bảng 3.8 liệt kê bốn giờ đột biến tiêu biểu. Hai giờ có z cao nhất đều rơi vào 7 giờ UTC của hai ngày liên tiếp 23/07 và 24/07/1995, khi lượng request thấp nhưng số lỗi 4xx tăng. Giờ 19 ngày 18/07/1995 có nhiều request nhất trong các giờ đột biến và là giờ duy nhất trong bảng có lỗi 5xx. Giờ đột biến có z thấp nhất là 6 giờ ngày 08/07/1995 với z = 3,04 và tỷ lệ lỗi 1,72 %.
 
-Nhóm kiểm tra trên một bộ dữ liệu thử 61.643 record vào ngày 13/10/2026. Bản silver trên HDFS được so với bản local trên 16 trường contract cùng với event_time, dt, hour. Hai trường source_file và ingested_at thì bỏ qua vì hai lần ingest đương nhiên khác nhau. Kết quả là hai bản khớp nội dung, không có event_time bị null và cũng không có partition hour bị sai hai chữ số. Bronze JSONL chiếm 31.989.953 byte, còn silver Parquet chiếm 5.192.880 byte, nhỏ hơn khoảng 6,16 lần. Đây chỉ là so kích thước của cùng một bộ dữ liệu thử, không phải benchmark tổng quát.
+TABLE Bảng 3.8. Một số giờ lỗi tăng đột biến của log NASA
+| Giờ UTC | Request | Lỗi | Tỷ lệ lỗi | z |
+| 7 giờ ngày 24/07/1995 | 947 | 29 lỗi 4xx | 3,06 % | 6,65 |
+| 7 giờ ngày 23/07/1995 | 915 | 27 lỗi 4xx | 2,95 % | 6,35 |
+| 5 giờ ngày 11/07/1995 | 1.536 | 36 lỗi 4xx | 2,34 % | 4,72 |
+| 19 giờ ngày 18/07/1995 | 5.431 | 102 lỗi 4xx, 5 lỗi 5xx | 1,97 % | 3,71 |
 
-## 3.4 Trích xuất đặc trưng bằng Spark
+![Hình 3.7. Tỷ lệ lỗi theo giờ và các giờ lỗi tăng đột biến của log NASA](../data/reports/figures/errors_hourly_nasa.png)
 
-Job build_features.py đọc silver, gọi hàm build_window_features trong features_common.py rồi ghi ra gold/features_{source} theo partition ngày. Với simulator thì tính đủ 16 đặc trưng gồm cả CORE và EXTENDED, kèm theo nhãn tổng hợp của cửa sổ, còn NASA thì chỉ tính 11 CORE. Job có in ra số cửa sổ, số IP và phân vị p50, p95, p99 của từng đặc trưng, các phân vị này được dùng để đặt ngưỡng cho rule baseline.
+Dữ liệu mô phỏng không có giờ đột biến nào trong 25 giờ. Số giờ ít khiến trung bình và độ lệch chuẩn được ước lượng trên mẫu nhỏ, đồng thời traffic bình thường của mô phỏng đã có 6,3 % request 4xx và 2,0 % request 5xx, nên request tấn công không đẩy tỷ lệ lỗi của cả giờ vượt ngưỡng. Tấn công trên dữ liệu mô phỏng được phát hiện ở mức IP bằng mô hình ở mục 3.6.
 
-Batch dùng cửa sổ 5 phút không chồng nhau. Streaming dùng cửa sổ 5 phút trượt 1 phút nhưng vẫn dùng cùng một hàm, nên số cửa sổ của hai luồng khác nhau nhưng đặc trưng thì được định nghĩa giống nhau. Số cửa sổ của từng nguồn được ghi ở mục 4.1.
+Các câu lệnh còn lại xếp hạng đường dẫn và host gây lỗi. Trên log NASA, đường dẫn 404 nhiều nhất là /pub/winvn/readme.txt với 667 lần, tiếp theo là /pub/winvn/release.txt với 547 lần. Host gặp lỗi nhiều nhất là hoohoo.ncsa.uiuc.edu với 251 lỗi trên 367 request, tức 68,4 %. Trên dữ liệu mô phỏng, thống kê theo nhãn ở Bảng 3.9 và Hình 3.8 cho thấy mỗi kiểu tấn công để lại dấu hiệu lỗi riêng.
 
-## 3.5 Huấn luyện mô hình
+TABLE Bảng 3.9. Thống kê lỗi theo nhãn của dữ liệu mô phỏng
+| Nhãn | Request | IP | Dấu hiệu nổi bật |
+| Bình thường | 1.036.301 | 107.783 | 4xx 6,3 %, 5xx 2,0 %, cache MISS 28,5 %, độ trễ trung bình 181 ms |
+| DDoS | 25.461 | 1.162 | 4xx 25,0 %, 5xx 25,0 %, cache MISS 100 %, độ trễ trung bình 1.674 ms |
+| Dò mật khẩu | 1.484 | 30 | Mã 401 chiếm 99,7 %, cache MISS 100 % |
+| Dò quét | 1.230 | 30 | 4xx 91,5 %, cache MISS 100 % |
+| Chèn SQL | 807 | 30 | 5xx 18,2 %, cache MISS 100 % |
 
-Job detect_anomalies.py so sánh các phương pháp trên cùng một bảng đặc trưng:
+![Hình 3.8. Tỷ lệ lỗi và cache MISS theo nhãn của dữ liệu mô phỏng](../data/reports/figures/errors_by_label_sim.png)
 
-- rule: là các ngưỡng viết tay gồm flood khi burst_rate ≥ 2 và n_req ≥ 20, scan khi ratio_404 ≥ 0,5 và n_distinct_paths ≥ 10, many_errors khi ratio_4xx ≥ 0,6 và n_req ≥ 10, suspicious_path khi ratio_sus_path ≥ 0,3. Đây là baseline kiểu người có kinh nghiệm tự đặt luật.
-- KMeans, điểm là khoảng cách tới tâm cụm của chính điểm đó.
-- KMeans với điểm CBLOF.
-- BisectingKMeans là phân cụm chia đôi phân cấp [@spark_clustering], cũng dùng điểm CBLOF.
-- Phương pháp phân cụm nào cũng chạy trên cả CORE và EXTENDED để xem các đặc trưng chỉ simulator mới có thì đóng góp được bao nhiêu.
+Để kiểm tra tính đúng của Spark SQL, phép thống kê lỗi theo giờ được viết lại bằng DataFrame API. Hai cách cho cùng 687 dòng kết quả, không có dòng nào khác nhau. Phép đếm request theo mã trạng thái của log NASA được viết thêm bằng RDD với các phép map và reduceByKey. Kết quả RDD và SQL cùng có 7 mã trạng thái, cùng tổng 1.891.709 request, không có mã nào lệch.
 
-Với simulator thì dữ liệu được chia theo thời gian, 70% thời gian đầu để train và 30% cuối để test, như vậy mô hình không nhìn thấy dữ liệu tương lai. Với NASA không có nhãn thì model fit trên toàn bộ dữ liệu rồi xuất ra danh sách các cửa sổ có điểm cao nhất kèm hồ sơ của từng cụm. Kết quả được ghi ra gold/scores_{source}, gold/alerts_{source} và data/reports/metrics_{source}.json, các script trong analysis/ thì vẽ hình vào data/reports/figures.
+## 3.6 Mô hình phát hiện bất thường và kết quả đánh giá
 
-## 3.6 Phát hiện thời gian thực
+### 3.6.1 Xây dựng mô hình
 
-Model triển khai là KMeans + CBLOF trên 11 CORE_FEATURES, train trên simulator, vì generator thời gian thực sinh ra log cùng dạng và cùng cơ chế traffic với nguồn này. Lệnh detect_anomalies.py --source sim lưu PipelineModel vào data/gold/models/kmeans_core và lưu metadata vào data/reports/model_meta.json, metadata gồm features, window, k, large_clusters, threshold, centers và mốc dữ liệu huấn luyện. File model của Spark được đánh dấu binary trong .gitattributes để khi checkout không bị hỏng checksum .crc.
+Mô hình được xây dựng bằng Spark MLlib dưới dạng một pipeline gồm bốn bước. Bước biến đổi bằng SQLTransformer áp dụng công thức 2.2 cho các đặc trưng đếm và byte. VectorAssembler gộp 11 đặc trưng CORE thành một vectơ. StandardScaler chuẩn hóa theo công thức 2.3, có trừ trung bình và chia độ lệch chuẩn. Bước cuối là KMeans với seed 42. Vì phép biến đổi và chuẩn hóa nằm trong pipeline, nhánh thời gian thực chỉ cần nạp pipeline đã lưu là áp dụng đúng các bước như lúc huấn luyện.
 
-Job stream_detect.py đọc JSON bằng schema cố định, parse event_time theo UTC, đặt watermark 2 phút rồi gom theo ip và cửa sổ 5 phút với bước trượt 1 phút. Trigger mặc định là 10 giây, còn thời gian một batch thực tế thì còn tùy vào tài nguyên và số trạng thái đang giữ. Pipeline được nạp một lần ở driver rồi transform trong foreachBatch, dùng cùng hàm add_distance_score với batch, nên điểm là khoảng cách CBLOF tới tâm cụm tham chiếu như (2.6).
+Dữ liệu mô phỏng được chia theo thời gian. Khoảng 70 % thời gian đầu, tính tới 16 giờ 48 phút ngày 10/01/2026, dùng để huấn luyện, phần còn lại dùng để kiểm tra. Cách chia theo thời gian tránh việc mô hình nhìn thấy dữ liệu tương lai khi học. Nhãn tấn công không được dùng khi huấn luyện mà chỉ dùng để đánh giá.
 
-Lúc nạp model thì job kiểm tra metadata có khớp hợp đồng không. Danh sách và thứ tự features phải đúng CORE_FEATURES, window là 5 phút, algo là kmeans, scoring là cblof, threshold phải dương, min_req_for_scoring bằng 3 và centers trong metadata phải khớp với tâm cụm trong model. Sai một điều kiện thôi là job dừng lại và báo lỗi rõ ràng, chứ không âm thầm chấm điểm sai. Nếu thiếu model thì chế độ auto sẽ chuyển sang rule_fallback, điểm chỉ là 0 hoặc 1 và ngưỡng là 0,5. rule_fallback gồm các rule ở mục 3.5 và thêm cache_busting_flood, rule này bắt khi n_req và n_distinct_paths ít nhất là 5, tỷ lệ MISS ít nhất 95%, tỷ lệ 5xx ít nhất 20% và mean_latency ít nhất 800 ms. Document cảnh báo nào cũng ghi rõ trường detector để biết điểm là do model hay do rule.
+Số cụm k được chọn theo hệ số silhouette tính trên một mẫu của tập huấn luyện, với k từ 2 đến 10. Kết quả ở Hình 3.9, hệ số lần lượt là 0,3656, 0,2796, 0,3277, 0,2701, 0,3372, 0,2622, 0,3450, 0,3056 và 0,3546. Giá trị cao nhất đạt tại k = 2 nên mô hình dùng hai cụm.
 
-Sink dùng document ID cố định, là hash của source, ip và window_start. Khi Spark retry hoặc khởi động lại từ checkpoint thì cùng một cửa sổ sẽ được ghi đè vào cùng document chứ không thêm bản sao.
+![Hình 3.9. Hệ số silhouette theo số cụm k trên tập huấn luyện](../data/reports/figures/model_silhouette_by_k.png)
 
-## 3.7 Đưa dữ liệu sang Elasticsearch
+Trên tập huấn luyện, cụm 0 có 121.608 cửa sổ và cụm 1 có 796 cửa sổ. Theo tiêu chí cụm chứa từ 5 % số điểm trở lên, chỉ cụm 0 là cụm lớn. Hồ sơ cụm cho thấy hai cụm tách đúng theo hành vi. Cụm 0 gồm 173.049 cửa sổ với trung bình 5,436 request mỗi cửa sổ và tỷ lệ cửa sổ tấn công bằng 0. Cụm 1 gồm 1.363 cửa sổ với trung bình 21,227 request, tốc độ trung bình 2,310 request mỗi giây, tỷ lệ 5xx trung bình 0,237 và toàn bộ là cửa sổ tấn công. Hình 3.10 chiếu các cửa sổ xuống hai thành phần chính bằng PCA. Mỗi loại tấn công nằm ở một vùng riêng, tách khỏi khối cửa sổ bình thường.
 
-Job export_to_es.py dùng connector elasticsearch-spark-30 [@es_hadoop], bulk 2.000 document một lần, tạm tắt refresh_interval rồi khôi phục lại cấu hình trong khối finally. Các cột Vector của ML được bỏ ra khỏi document. Hai trường error_flag và cache_miss_flag để dạng số để có thể tính tỷ lệ lỗi và tỷ lệ cache MISS bằng phép average trong Lens. Các index và số document tính tới ngày 29/10/2026 được ghi ở Bảng 3.2.
+![Hình 3.10. Vị trí từng loại tấn công so với traffic bình thường trên hai thành phần chính](../data/reports/figures/model_pca_attacks.png)
 
-TABLE Bảng 3.2. Các index Elasticsearch
-| Index | Nội dung | Document ID | Số document |
-| logs-sim | Log simulator đã làm sạch | trace_id | 1.065.283 |
-| logs-nasa | Log NASA đã làm sạch | Hash nội dung cộng số thứ tự trong nhóm dòng giống nhau | 1.891.709 |
-| log-features | Đặc trưng và điểm theo cửa sổ, có source và detector | Hash của source, ip, window_start | 598.537 |
-| log-alerts | Cửa sổ vượt ngưỡng: score, threshold, severity, reason, detected_at, detector | Giống log-features | 5.275 |
-| alert-history | Bằng chứng luật Kibana đã thực thi Index action | Do Kibana sinh | 6 |
+Điểm bất thường tính theo CBLOF ở công thức 2.6 và 2.7. Ngưỡng θ là phân vị 99 của điểm trên tập huấn luyện, bằng 7,4929. Hình 3.11 cho thấy phân bố điểm theo nhãn thật. Các cửa sổ tấn công đều nằm bên phải ngưỡng, trong khi phần lớn cửa sổ bình thường nằm bên trái, chỉ một phần nhỏ vượt ngưỡng và trở thành báo nhầm.
 
-ID của logs-nasa giữ được số lần lặp của các dòng trùng thật, nên export lại bao nhiêu lần thì vẫn ra đúng số document. Trên bộ dữ liệu thử 61.643 record, nhóm export logs-sim hai lần thì cả hai lần đều được 61.643 document. Lần đầu mất khoảng 12,6 giây, lần cập nhật mất khoảng 12,5 giây, thời gian này tính cả đọc Parquet, tạo document, ghi và refresh Elasticsearch.
+![Hình 3.11. Phân bố điểm bất thường theo nhãn thật và ngưỡng θ](../data/reports/figures/model_score_distribution.png)
 
-## 3.8 Dashboard và cảnh báo
+### 3.6.2 Kết quả trên dữ liệu mô phỏng
 
-### 3.8.1 Dashboard thống kê lỗi
+Tập kiểm tra có 71.080 cửa sổ, trong đó 568 cửa sổ tấn công. Bảng 3.10 trình bày ma trận nhầm lẫn của mô hình triển khai.
 
-Dashboard "Tổng quan log" ở Hình 3.3 hiển thị số request, tỷ lệ lỗi HTTP, số IP khác nhau, số cửa sổ bất thường, request theo thời gian tách theo mã trạng thái, phân bố mã trạng thái, các IP bị lỗi 4xx nhiều nhất, các đường dẫn trả 404 nhiều nhất, tỷ lệ cache MISS và độ trễ p95. Hai panel cuối chỉ có số liệu với log mô phỏng nên khi xem log NASA sẽ hiện N/A. Time range mặc định được lấy theo khoảng thời gian của dữ liệu batch, để log cũ không bị ẩn mất khi để "Last 15 minutes".
+TABLE Bảng 3.10. Ma trận nhầm lẫn của KMeans và CBLOF trên tập kiểm tra
+| | Dự đoán bất thường | Dự đoán bình thường |
+| Thực tế tấn công | TP 567 | FN 1 |
+| Thực tế bình thường | FP 221 | TN 70.291 |
 
-![Hình 3.3. Dashboard Tổng quan log trên dữ liệu NASA, chụp ngày 29/10/2026](images/kibana_tong_quan_log.png)
+Mô hình đạt precision 0,720, recall 0,998 và F1 0,836. Tỷ lệ báo nhầm FPR là 0,313 %. Diện tích dưới đường precision recall đạt 0,998 và diện tích dưới đường ROC đạt 0,9985, nghĩa là điểm CBLOF xếp cửa sổ tấn công lên trên cửa sổ bình thường gần như tuyệt đối. Nếu chọn ngưỡng tốt nhất trực tiếp trên tập kiểm tra, F1 đạt 0,9991 tại ngưỡng 12,9892. Con số này chỉ dùng để tham khảo, vì việc chọn ngưỡng bằng nhãn của tập kiểm tra không khả thi khi triển khai. Ngưỡng phân vị 99 được chọn không dùng nhãn nên thấp hơn, chấp nhận thêm báo nhầm để không bỏ sót tấn công.
 
-Trên log NASA thì dashboard ra 1.891.709 request, tỷ lệ lỗi là 0,58% và có 81.919 IP khác nhau. Số IP này khác với con số 79.433 ở mục 3.2.1 là vì cả hai đều là đếm xấp xỉ, Spark dùng approx_count_distinct còn Kibana dùng aggregation cardinality của Elasticsearch, hai cách có sai số khác nhau.
+Nhóm so sánh mô hình triển khai với năm phương pháp khác trên cùng tập kiểm tra. Kết quả ở Bảng 3.11 và Hình 3.12.
 
-### 3.8.2 Dashboard bất thường và luật cảnh báo
+TABLE Bảng 3.11. So sánh các phương pháp phát hiện trên tập kiểm tra
+| Phương pháp | Precision | Recall | F1 |
+| Luật ngưỡng viết tay | 1,000 | 0,368 | 0,538 |
+| KMeans CORE, điểm theo tâm cụm của chính cửa sổ | 0,221 | 0,211 | 0,216 |
+| KMeans CORE và CBLOF, mô hình triển khai | 0,720 | 0,998 | 0,836 |
+| BisectingKMeans CORE và CBLOF | 0,752 | 0,998 | 0,858 |
+| KMeans EXTENDED và CBLOF | 0,751 | 0,998 | 0,857 |
+| BisectingKMeans EXTENDED và CBLOF | 0,736 | 0,998 | 0,848 |
 
-Dashboard "Bất thường & cảnh báo" ở Hình 3.4 hiển thị số cửa sổ bất thường, số IP bị cảnh báo, số lần luật cảnh báo kích hoạt, bảng các cửa sổ bất thường mới nhất, đường điểm so với ngưỡng, phân bố cụm KMeans, nhãn mô phỏng so với dự đoán và lý do cảnh báo. Auto-refresh để 10 giây. Hình 3.4 được chụp đúng khoảng thời gian của lần kiểm thử DDoS thứ hai ngày 29/10. Trong hình thì các cửa sổ thuộc cụm nhỏ 1 và được so với cụm lớn 0, các dòng đầu có điểm từ 18 đến 21 trong khi ngưỡng là 7,493, và top_feature là burst_rate.
+![Hình 3.12. So sánh precision, recall và F1 của các phương pháp](../data/reports/figures/model_comparison.png)
 
-![Hình 3.4. Dashboard Bất thường & cảnh báo trong lần kiểm thử DDoS với model, chụp ngày 29/10/2026](images/kibana_bat_thuong_model.png)
+Luật ngưỡng viết tay không báo nhầm, FPR bằng 0, nhưng chỉ bắt được 0,368 số cửa sổ tấn công. Luật bắt đủ dò quét với recall 1,0, chèn SQL với recall 1,0, dò mật khẩu với recall 0,9, nhưng chỉ bắt được 0,337 số cửa sổ DDoS. Nguyên nhân là DDoS phá cache dàn request ra nhiều IP, nên nhiều cửa sổ của từng IP không đạt ngưỡng cố định về số request và tốc độ của luật. Phương pháp KMeans chấm điểm theo khoảng cách tới tâm cụm của chính cửa sổ cho kết quả kém nhất, F1 chỉ 0,216 và recall DDoS 0,172. Kết quả này xác nhận lập luận ở mục 2.8, các cửa sổ DDoS tự tạo thành một cụm nên khoảng cách tới tâm cụm của chính chúng rất nhỏ.
 
-Luật cảnh báo loại Elasticsearch query chạy 30 giây một lần, kiểm tra log-alerts theo detected_at trong một phút gần nhất với điều kiện count > 0. Luật dùng Server log action và Index action để ghi vào alert-history. Action chỉ chạy khi trạng thái chuyển sang nhóm cảnh báo, như vậy nếu trạng thái vẫn còn active thì mỗi lần chạy theo lịch sẽ không ghi lặp lại. Saved objects của hai dashboard nằm trong kibana/dashboards.ndjson, nhóm đã import thử vào một Kibana space mới thì ra đủ 2 dashboard và 18 tham chiếu panel. Connector và luật được tạo lại bằng API, nhóm không đưa secret vào file NDJSON.
+Các biến thể dùng CBLOF có recall như nhau và F1 chênh lệch nhỏ. BisectingKMeans CORE có F1 cao nhất là 0,858. Nhóm vẫn chọn KMeans CORE vì hai lý do. Bộ CORE chỉ dùng trường có ở cả hai nguồn nên áp dụng được cho log NASA, trong khi bộ EXTENDED cần độ trễ và trạng thái cache vốn chỉ có ở dữ liệu mô phỏng. KMeans cho tâm cụm cố định, dễ nạp và chấm điểm trong nhánh thời gian thực. Hình 3.13 trình bày recall theo từng loại tấn công của các phương pháp. Mô hình triển khai bắt đủ dò mật khẩu, DDoS và dò quét với recall 1,0, chèn SQL đạt 0,9.
 
-### 3.8.3 Trang Trung tâm giám sát
+![Hình 3.13. Recall theo loại tấn công của các phương pháp](../data/reports/figures/model_recall_by_attack.png)
 
-Để demo trước hội đồng thì nhóm làm thêm một trang tiếng Việt tên là LogSentinel, chạy ở địa chỉ 127.0.0.1:8765, mở bằng lệnh python -m console.server. Bên trái trang là thanh điều hướng tới năm phần là Tổng quan hạ tầng, Mô phỏng tấn công, Cảnh báo, Kiểm tra tự động và Dashboard Kibana. Phía trên cùng có bốn thẻ tổng quan gồm số dịch vụ đang kết nối, tổng số bản ghi trong Elasticsearch, số lõi CPU đang dùng trên tổng số lõi và dung lượng đã dùng trên HDFS, bên dưới là dải luồng xử lý đi từ HTTP logs qua HDFS, Spark và KMeans, Elasticsearch rồi tới cảnh báo, như ở Hình 3.5.
+Trên toàn bộ dữ liệu mô phỏng, mô hình sinh 2.069 cảnh báo. Mỗi cảnh báo kèm đặc trưng lệch nhiều nhất so với tâm cụm tham chiếu và mức nghiêm trọng. Mức cao khi điểm từ 2 lần ngưỡng trở lên, mức trung bình khi điểm từ 1,5 lần ngưỡng, còn lại là mức thấp.
 
-![Hình 3.5. Phần tổng quan của Trung tâm giám sát, chụp ngày 17/11/2026](images/console_tong_quan.png)
+### 3.6.3 Áp dụng trên log NASA
 
-Trang này chỉ đọc kết quả của các phần ở trên, gồm trạng thái của Spark, HDFS, Elasticsearch và Kibana lấy qua API của từng dịch vụ, các cảnh báo trong log-alerts và dashboard Kibana được nhúng vào. Trang cũng gọi generator.stream_simulate và scripts/verify_realtime.py như lệnh bên ngoài, có khóa để mỗi lúc chỉ chạy một việc vì worker chỉ có 4 lõi.
+Log NASA không có nhãn nên không tính được precision hay recall. Mô hình cho NASA được huấn luyện riêng trên đặc trưng CORE của chính log NASA, cùng pipeline và cùng cách chọn ngưỡng. Theo hệ số silhouette, số cụm phù hợp với NASA là k = 3, hệ số đạt 0,9559. Lần chạy chính thức ngày 05/12/2026 sinh 2.423 cảnh báo. Đánh giá trên NASA chỉ mang tính định tính. Hồ sơ cụm cho thấy cụm 1 gồm 1.215 cửa sổ có tỷ lệ 404 trung bình 0,532, tức các host trong cụm này truy cập nhiều đường dẫn không tồn tại, phù hợp với hành vi dò quét hoặc liên kết hỏng.
 
-Mỗi cảnh báo được dịch ra câu tiếng Việt dựa vào top_feature và các đặc trưng của cửa sổ, có kèm điểm và ngưỡng, như ở Hình 3.6. Nhãn mô phỏng chỉ hiện ra để đối chiếu, model không dùng nhãn này.
+## 3.7 Phát hiện trong thời gian thực và kết quả kiểm thử
 
-![Hình 3.6. Cảnh báo trên Trung tâm giám sát, lọc theo nhãn DDoS của lô mô phỏng, chụp ngày 17/11/2026](images/console_canh_bao.png)
+Nhánh thời gian thực dùng Structured Streaming đọc thư mục nhận tệp JSONL do bộ phát log ghi liên tục, với schema cố định như nhánh lô. Đặc trưng được tính bằng cùng hàm dùng chung ở mục 3.4 nhưng trên cửa sổ trượt dài 5 phút, bước trượt 1 phút. Watermark là 2 phút và mỗi lô vi mô được kích hoạt sau 10 giây. Truy vấn chạy ở chế độ update và chỉ có một phép gom có trạng thái.
 
-# CHƯƠNG 4. THỰC NGHIỆM VÀ ĐÁNH GIÁ KẾT QUẢ
+Mỗi lô vi mô được xử lý trong foreachBatch. Đặc trưng của lô được chấm điểm bằng mô hình đã chốt ở mục 3.6 với cùng ngưỡng θ, sau đó đặc trưng và cảnh báo được ghi sang Elasticsearch. Mã document được tạo cố định từ nguồn, địa chỉ IP và thời điểm bắt đầu cửa sổ, nên khi một cửa sổ được cập nhật hoặc stream chạy lại, document cũ bị ghi đè chứ không nhân đôi. Checkpoint ghi lại các tệp đã đọc và trạng thái của phép gom. Khi không tìm thấy mô hình, stream chuyển sang luật dự phòng, có thêm tín hiệu nhận biết DDoS phá cache theo IP.
 
-## 4.1 Đặc điểm dữ liệu thực nghiệm
+Nhóm kiểm thử nhánh thời gian thực bằng một script tự động. Script phát traffic bình thường kèm một kiểu tấn công đã biết trước danh sách IP, đo thời gian từ lúc tấn công bắt đầu tới khi cảnh báo đầu tiên xuất hiện trong Elasticsearch, đếm cảnh báo theo IP, rồi dừng và khởi động lại stream để kiểm tra cảnh báo không bị nhân đôi. Bài traffic thường chỉ phát traffic bình thường trong 180 giây và cho phép tối đa 2 cửa sổ báo nhầm. Ba bài chạy ngày 05/12/2026 bằng mô hình KMeans và CBLOF, mỗi bài chạy đúng một lần. Kết quả ở Bảng 3.12.
 
-Mục này tóm tắt lại dữ liệu sau các bước làm sạch và trích xuất đặc trưng ở Chương 3, làm cơ sở cho các kết quả đánh giá ở mục 4.2 đến 4.4.
+TABLE Bảng 3.12. Kết quả kiểm thử thời gian thực bằng mô hình KMeans và CBLOF
+| Bài kiểm thử | Bản ghi phát ra | Độ trễ tới cảnh báo đầu | Cửa sổ bị cảnh báo | IP tấn công bị cảnh báo | Cửa sổ báo nhầm | Kết quả |
+| DDoS | 893 tấn công, 159 bình thường | 14,4 giây | 105 | 21 trên 21 | 0 | Đạt |
+| Dò quét | 30 tấn công, 159 bình thường | 16,4 giây | 5 | 1 trên 1 | 0 | Đạt |
+| Traffic thường | 346 bình thường trong 180 giây | Không áp dụng | 5 | Không áp dụng | 5 | Không đạt |
 
-Với log NASA thì phân bố mã trạng thái được ghi ở Bảng 4.1 và Hình 4.1, mã 200 chiếm khoảng 90%, còn lỗi 4xx và 5xx thì rất ít. Phương thức gần như toàn là GET với 1.887.646 dòng, HEAD có 3.952 dòng và POST có 111 dòng. Hình 4.2 cho thấy lượng request lên xuống theo giờ trong ngày.
+Hai bài tấn công đều đạt. Mọi IP tấn công đều bị cảnh báo và không có cửa sổ bình thường nào bị báo nhầm. Sau khi khởi động lại stream, số document cảnh báo vẫn là 105 với DDoS và 5 với dò quét, đúng bằng số trước khi khởi động lại. Luật cảnh báo của Kibana ghi thêm một mục vào lịch sử sau mỗi bài, từ 13 lên 14 sau bài DDoS và từ 14 lên 15 sau bài dò quét, lượt chạy của luật đều thành công. Số cửa sổ đặc trưng mà stream ghi sang Elasticsearch là 200 trong bài DDoS, 99 trong bài dò quét và 255 trong bài traffic thường.
 
-TABLE Bảng 4.1. Phân bố mã trạng thái của log NASA sau làm sạch
-| Mã trạng thái | Số dòng |
-| 200 | 1.701.534 |
-| 304 | 132.627 |
-| 302 | 46.573 |
-| 404 | 10.845 |
-| 500 | 62 |
-| 403 | 54 |
-| 501 | 14 |
+Bài traffic thường không đạt vì có 5 cửa sổ báo nhầm, vượt giới hạn 2 của bài kiểm thử. Nhóm giữ nguyên kết quả này và không chạy lại. Cả 5 cửa sổ báo nhầm đến từ cùng một IP bình thường và là các cửa sổ trượt chồng lên nhau. Mỗi cửa sổ chỉ có từ 3 đến 4 request, trong đó tỷ lệ request 5xx từ 0,5 đến 0,67. Điểm của các cửa sổ này là 7,53 và 10,76, vượt không nhiều so với ngưỡng 7,49, nên cảnh báo đều ở mức thấp. Nguyên nhân có hai phần. Cửa sổ dài 5 phút trượt mỗi phút nên một nhóm request lỗi nằm trong tối đa năm cửa sổ và sinh nhiều cảnh báo cho cùng một sự việc. Ngưỡng θ được chọn trên cửa sổ cố định của dữ liệu lô, chưa được hiệu chỉnh cho cửa sổ trượt có ít request.
 
-![Hình 4.1. Phân bố mã trạng thái HTTP của log NASA 07/1995](../data/reports/figures/nasa_status_distribution.png)
+Trước khi có mô hình, nhánh thời gian thực đã được kiểm thử bằng luật dự phòng ngày 13/10/2026. Với luật dự phòng, độ trễ là 18,33 giây với DDoS và 12,3 giây với dò quét, bài traffic thường 180 giây với 352 bản ghi không có cảnh báo sai. Ngoài ra, nhánh mô hình còn được kiểm thử chức năng riêng trên dữ liệu thử với một index riêng, ghi được 279 cửa sổ và cho kết quả đạt. Hình 3.16 ở mục 3.10 là dashboard Kibana khi mô hình chạy trên luồng DDoS.
 
-![Hình 4.2. Số request theo giờ của log NASA](../data/reports/figures/nasa_requests_per_hour.png)
+## 3.8 Đánh giá hiệu năng lưu trữ
 
-Bảng 4.2 ghi số cửa sổ đặc trưng của từng nguồn. Trong simulator chỉ có khoảng 0,6% cửa sổ có tấn công nên dữ liệu đánh giá bị mất cân bằng nhiều, vì vậy nhóm dùng precision, recall, F1 và PR-AUC chứ không dùng accuracy.
+Để có số đo cho lựa chọn Parquet và phân vùng, nhóm viết một job đo thời gian của cùng một câu truy vấn Spark SQL đếm request và lỗi theo giờ trên dữ liệu mô phỏng trong HDFS. Mỗi phép so sánh gồm hai biến thể. Job chạy một lần khởi động, sau đó đo 5 lần, thứ tự hai biến thể được luân phiên giữa các lần đo và không dùng bộ nhớ đệm của Spark. Cụm khi đo có một worker, mức song song mặc định 2 và 16 partition khi shuffle. Bảng 3.13 và Hình 3.14 trình bày thời gian trung vị.
 
-TABLE Bảng 4.2. Số cửa sổ đặc trưng
-| Nguồn | Số cửa sổ | Ghi chú |
-| Simulator | 238.295 từ 109.035 IP | 236.901 bình thường, 1.297 ddos, 34 brute_force, 31 scan, 32 sqli, khoảng 0,6% có tấn công |
-| Simulator, tập train | 167.215 | Trước mốc 2026-01-10 16:48 UTC |
-| Simulator, tập test | 71.080 | Sau mốc trên |
-| NASA | 358.687 | Số cặp host và cửa sổ 5 phút, không phải số host hay số request |
+TABLE Bảng 3.13. Thời gian trung vị của các phép so sánh lưu trữ
+| Phép so sánh | Biến thể chậm hơn | Biến thể nhanh hơn | Tỷ số |
+| Định dạng lưu trữ | JSONL ở bronze, 2,42 giây | Parquet ở silver, 0,47 giây | 5,10 lần |
+| Cách viết truy vấn | Spark SQL, 0,42 giây | DataFrame API, 0,41 giây | 1,02 lần |
+| Cách lọc một giờ | Lọc theo cột thời gian sự kiện, 0,33 giây | Lọc theo cột phân vùng, 0,24 giây | 1,37 lần |
 
-## 4.2 Kết quả trên tập test mô phỏng
+![Hình 3.14. Thời gian truy vấn của các biến thể lưu trữ](../data/reports/figures/benchmark.png)
 
-Silhouette chọn k = 2 với giá trị 0,3656, cao nhất trong khoảng từ 2 đến 10, như ở Hình 4.3. Cụm 0 là cụm lớn với 121.608 cửa sổ train, cụm 1 là cụm nhỏ với 796 cửa sổ. Ngưỡng triển khai là θ = 7,4929.
+Parquet nhanh hơn JSONL 5,10 lần vì Spark chỉ đọc các cột cần dùng và không phải phân tích cú pháp văn bản. Dung lượng cũng giảm mạnh, thư mục bronze JSONL có 555.314.411 byte trong khi silver Parquet chỉ có 81.022.214 byte, nhỏ hơn 6,85 lần. Spark SQL và DataFrame API gần như bằng nhau vì cả hai cùng được Catalyst chuyển thành một kế hoạch thực thi. Phép lọc giờ 12 ngày 10/01/2026 theo cột phân vùng nhanh hơn lọc theo cột thời gian sự kiện 1,37 lần. Chênh lệch không lớn vì khi lọc theo cột thời gian, Parquet vẫn bỏ qua được các row group nhờ giá trị nhỏ nhất và lớn nhất của cột, nhưng Spark phải liệt kê mọi tệp của mọi phân vùng. Mọi cặp biến thể đều cho cùng kết quả truy vấn. Các số đo này chỉ mang tính minh họa vì chạy trên một máy với dữ liệu nhỏ, chưa phản ánh hiệu năng của cụm nhiều nút.
 
-![Hình 4.3. Silhouette theo k trên mẫu tập train simulator](../data/reports/figures/model_silhouette_by_k.png)
+## 3.9 Đưa dữ liệu sang Elasticsearch
 
-Bảng 4.3 so sánh các phương pháp ở cấp cửa sổ, ngưỡng được lấy từ tập train và không dùng nhãn.
+Job xuất dữ liệu đọc Parquet trên HDFS và ghi sang Elasticsearch bằng connector của Spark. Dữ liệu được ghi vào bốn index, gồm index log mô phỏng, index log NASA, index đặc trưng kèm điểm và index cảnh báo. Mapping được khai báo trước, các trường dùng để lọc và gom nhóm như địa chỉ IP, mã trạng thái, nguồn dữ liệu có kiểu keyword.
 
-TABLE Bảng 4.3. So sánh phương pháp trên tập test simulator
-| Phương pháp | Precision | Recall | F1 | PR-AUC | FPR | Recall ddos |
-| Rule ngưỡng | 1,000 | 0,368 | 0,538 | – | 0,000 | 0,337 |
-| KMeans, tâm cụm riêng, CORE | 0,221 | 0,211 | 0,216 | 0,157 | 0,006 | 0,172 |
-| KMeans + CBLOF, CORE, bản triển khai | 0,720 | 0,998 | 0,836 | 0,998 | 0,003 | 1,000 |
-| BisectingKMeans + CBLOF, CORE | 0,752 | 0,998 | 0,858 | 0,998 | 0,003 | 1,000 |
-| KMeans + CBLOF, EXTENDED | 0,751 | 0,998 | 0,857 | 0,998 | 0,003 | 1,000 |
-| BisectingKMeans + CBLOF, EXTENDED | 0,736 | 0,998 | 0,848 | 0,998 | 0,003 | 1,000 |
+Mỗi document có mã định danh cố định để việc xuất lại không sinh bản trùng. Log mô phỏng dùng mã truy vết của request. Log NASA không có mã riêng nên dùng giá trị băm của nội dung dòng kèm số thứ tự trong nhóm dòng giống nhau, nhờ đó các dòng trùng thật vẫn được giữ đủ. Đặc trưng và cảnh báo dùng giá trị băm của nguồn, địa chỉ IP và thời điểm bắt đầu cửa sổ, cùng cách đặt mã với nhánh thời gian thực. Trong lúc ghi hàng loạt, job tắt chức năng làm mới index để giảm tải và bật lại khi xong. Khi thay dữ liệu của một nguồn, job chỉ xóa document cũ của đúng nguồn đó sau khi ghi mới thành công. Kiểm thử riêng cho phần xuất dữ liệu xác nhận xuất log NASA hai lần vẫn giữ nguyên số document, các dòng trùng thật được giữ lại và mọi điểm đều là số hữu hạn. Bảng 3.14 trình bày số document và thời gian ghi của lần xuất ngày 05/12/2026.
 
-Hình 4.4 vẽ lại bốn độ đo của Bảng 4.3 thành dạng cột cho dễ so sánh.
+TABLE Bảng 3.14. Số document và thời gian ghi sang Elasticsearch
+| Dữ liệu | Nguồn | Số document | Thời gian ghi, giây |
+| Log | Mô phỏng | 1.065.283 | 114,1 |
+| Log | NASA | 1.891.709 | 198,5 |
+| Đặc trưng kèm điểm | Mô phỏng | 238.295 | 53,7 |
+| Cảnh báo | Mô phỏng | 2.069 | 18,5 |
+| Đặc trưng kèm điểm | NASA | 358.687 | 59,4 |
+| Cảnh báo | NASA | 2.423 | 18,9 |
+| | Tổng | | 463,1 |
 
-![Hình 4.4. So sánh phương pháp trên tập test simulator](../data/reports/figures/model_comparison.png)
+Số document ở mỗi index khớp với số dòng tương ứng trên HDFS ở Bảng 3.4.
 
-Rule thì không báo nhầm nhưng bỏ sót 2/3 số cửa sổ DDoS, vì mỗi IP DDoS chỉ gửi ít request nên không tới được ngưỡng flood. Ma trận nhầm lẫn của model triển khai là 567 TP, 221 FP, 1 FN và 70.291 TN. Nói cách khác thì model tìm ra được 567 trong 568 cửa sổ có tấn công, nhưng trong 788 cửa sổ đã báo thì có 221 cửa sổ là báo nhầm. Recall theo từng loại thì brute_force, ddos, scan đều là 1,0, còn sqli là 0,9, như ở Hình 4.5.
+## 3.10 Dashboard và luật cảnh báo
 
-![Hình 4.5. Recall theo từng kiểu tấn công](../data/reports/figures/model_recall_by_attack.png)
+Dashboard và luật cảnh báo được tạo tự động bằng một script gọi API của Kibana, nên có thể dựng lại trên máy khác. Data view chính gộp hai index log, trường thời gian là thời điểm sự kiện. Dashboard Tổng quan log phục vụ thống kê lỗi, gồm số request, tỷ lệ lỗi HTTP, số IP, số cửa sổ bất thường, biểu đồ request theo thời gian tách theo nhóm mã trạng thái, phân bố mã trạng thái, các IP gặp lỗi 4xx nhiều nhất và các đường dẫn 404 nhiều nhất. Dashboard còn có hàng biểu đồ riêng cho dữ liệu mô phỏng gồm tỷ lệ cache MISS và độ trễ phân vị 95. Hình 3.15 là dashboard này trên khung thời gian của log NASA. Các số trên hình khớp với kết quả của Spark, gồm 1.891.709 request, tỷ lệ lỗi 0,58 % và 2.423 cửa sổ bất thường. Ảnh đã cắt bỏ hàng biểu đồ của dữ liệu mô phỏng vì hàng này không có dữ liệu trong khung thời gian của NASA.
 
-Kết quả thấy rõ nhất là khi chuyển từ khoảng cách tới tâm riêng sang CBLOF thì F1 tăng từ 0,216 lên 0,836. Hình 4.6 cho thấy lý do là các cửa sổ tấn công tự gom lại thành một cụm nhỏ nằm xa cụm lớn, nên nếu so với tâm của chính cụm đó thì chúng lại trông bình thường.
+![Hình 3.15. Dashboard Tổng quan log trên dữ liệu NASA](images/kibana_tong_quan_log_2026-12-05.png)
 
-![Hình 4.6. Các cụm KMeans chiếu PCA 2D: cửa sổ tấn công gom thành cụm nhỏ](../data/reports/figures/model_pca_clusters.png)
+Dashboard Bất thường và cảnh báo phục vụ người trực, gồm số cửa sổ bất thường, số IP bị cảnh báo, số lần luật cảnh báo kích hoạt, bảng cửa sổ bất thường mới nhất, biểu đồ điểm so với ngưỡng, phân bố cụm KMeans, nhãn mô phỏng so với dự đoán và lý do cảnh báo. Bảng cửa sổ bất thường hiển thị địa chỉ IP, thời điểm bắt đầu cửa sổ, điểm, ngưỡng, cụm, mức nghiêm trọng và đặc trưng lệch nhiều nhất. Hình 3.16 là dashboard này khi mô hình chạy trên luồng DDoS ngày 29/10/2026.
 
-BisectingKMeans CORE có F1 cao hơn KMeans CORE khoảng 0,02. Nhóm vẫn chốt KMeans CORE làm model triển khai vì mấy lý do. Hai phương pháp có recall bằng nhau, F1 chênh nhau ít trên một bộ simulator thì chưa đủ để đổi model đã tích hợp xong với streaming, và KMeans phân cụm phẳng nên dễ giải thích hơn. Đây là lựa chọn để triển khai, nhóm không khẳng định KMeans là tốt nhất. EXTENDED chỉ nhỉnh hơn CORE một chút, cho thấy 11 đặc trưng chung đã mang phần lớn tín hiệu rồi. Hình 4.7 là đường precision–recall của model triển khai. Lúc vẽ hình này thì cửa sổ bình thường có được lấy mẫu, nên precision trên hình chỉ để minh họa hình dạng đường cong, không dùng thay cho số ở Bảng 4.3.
+![Hình 3.16. Dashboard Bất thường và cảnh báo khi mô hình chạy trên luồng DDoS](images/kibana_bat_thuong_model.png)
 
-![Hình 4.7. Đường precision–recall của KMeans + CBLOF trên đặc trưng CORE](../data/reports/figures/model_pr_curve.png)
+Luật cảnh báo là một luật truy vấn Elasticsearch, chạy mỗi 30 giây trên index cảnh báo với khung thời gian 1 phút và kích hoạt khi số document lớn hơn 0. Khi kích hoạt, luật thực hiện hai hành động là ghi thông báo vào log máy chủ Kibana và ghi một bản ghi vào index lịch sử cảnh báo. Index lịch sử được dashboard Bất thường và cảnh báo dùng để đếm số lần kích hoạt. Để kiểm tra khả năng triển khai lại, nhóm nhập hai dashboard sang một space mới của Kibana, cả 18 panel đều tham chiếu đúng data view.
 
-Nếu tìm ngưỡng tốt nhất trên chính tập test thì F1 được khoảng 0,999, nhưng ngưỡng đó có dùng nhãn test nên chỉ để tham khảo, không phải là kết quả triển khai.
+## 3.11 Trang giám sát
 
-## 4.3 Kết quả trên log NASA
+Trang giám sát là giao diện tiếng Việt dành cho người không quen Kibana. Máy chủ của trang viết bằng thư viện chuẩn Python, chỉ lắng nghe trên địa chỉ cục bộ và từ chối request có Host hoặc Origin lạ. Trang đọc trạng thái và dữ liệu từ Elasticsearch, Spark và HDFS. Bộ phát log thời gian thực và script kiểm thử được chạy như tiến trình riêng, có khóa bảo đảm mỗi lúc chỉ một việc chạy.
 
-Silhouette chọn k = 3 cho KMeans CORE. Cụm 0 có 199.002 cửa sổ và cụm 2 có 39.667 cửa sổ là hai cụm lớn. Cụm 1 chỉ có 1.215 cửa sổ với tỷ lệ 404 trung bình là 0,532, tức là một nhóm nhỏ toàn bị lỗi không tìm thấy. Ngưỡng p99 là 6,2966 và có 2.487 trong 358.687 cửa sổ vượt ngưỡng, khoảng 0,69%.
+Trang có các kịch bản mô phỏng traffic bình thường, dò quét, chèn SQL, dò mật khẩu và DDoS phá cache. Mỗi kịch bản chạy 90 giây, tấn công bắt đầu sau 20 giây, kịch bản bình thường cho phép tối đa 2 cảnh báo sai. Hình 3.17 là trang tổng quan với trạng thái các thành phần của cụm.
 
-Cửa sổ có điểm cao nhất là của host 163.205.1.45 lúc 14:50 ngày 03/07, có 35 request, đặc trưng nổi bật là ratio_5xx. Host này còn xuất hiện ở các cửa sổ liền kề là 14:40, 14:45 và 14:55. Xếp sau là các cửa sổ có ratio_sus_path cao của piweba4y.prodigy.com và sun1.who.ch, rồi tới các cửa sổ có POST, vốn rất hiếm trên một site gần như chỉ có GET, như ở Hình 4.8.
+![Hình 3.17. Trang tổng quan của trang giám sát](images/console_tong_quan_2026-12-05.png)
 
-![Hình 4.8. 20 cửa sổ NASA có điểm bất thường cao nhất](../data/reports/figures/nasa_top_anomalies.png)
+Hình 3.18 là trang cảnh báo. Mỗi cảnh báo hiển thị địa chỉ IP, thời điểm, mức nghiêm trọng, các đặc trưng lệch nhiều nhất so với mức bình thường được diễn giải bằng câu tiếng Việt, điểm so với ngưỡng và nhãn của dữ liệu mô phỏng nếu có. Cảnh báo được chia theo ba nguồn là thời gian thực, lô mô phỏng và NASA, có thể lọc theo nhãn.
 
-Trên máy demo thì job score_demo_batch.py fit lại KMeans NASA với cùng k = 3 để có dữ liệu cho dashboard. Lần chạy ngày 14/10 ra 2.423 cửa sổ cảnh báo, lần chạy ngày 29/10 ra 2.469 cửa sổ, đây là số đang hiện trên Kibana ở Hình 3.3. Fit lại thì chưa ra đúng y từng cửa sổ giữa các lần chạy, nên khi trình bày phải nói rõ con số là của lần chạy nào. Ngưỡng của NASA và ngưỡng của simulator là hai ngưỡng riêng, không dùng chung.
+![Hình 3.18. Trang cảnh báo của trang giám sát](images/console_canh_bao_2026-12-05.png)
 
-NASA không có nhãn tấn công nên nguồn này không có precision và recall. Các cửa sổ bị đánh dấu chỉ là đầu mối để người vận hành vào điều tra, chứ không phải là xác nhận có tấn công.
+# CHƯƠNG 4. KẾT LUẬN VÀ ĐỊNH HƯỚNG PHÁT TRIỂN
 
-## 4.4 Kết quả kiểm thử thời gian thực
+## 4.1 Kết quả đạt được
 
-Script scripts/verify_realtime.py chạy simulator thời gian thực với một kịch bản, chờ tới khi có cảnh báo đầu tiên trong Elasticsearch, sau đó khởi động lại job từ checkpoint rồi đếm lại số document để kiểm tra có bị ghi trùng không. Độ trễ được đo từ timestamp của request tấn công đầu tiên cho tới lúc chương trình polling thấy cảnh báo trong Elasticsearch. Kịch bản bình thường chạy 180 giây không có tấn công và chỉ cho phép tối đa 2 cửa sổ cảnh báo. Bảng 4.4 ghi lại các lần chạy đã lưu kết quả.
+Nhóm đã xây dựng một hệ thống phân tích access log để phát hiện bất thường đáp ứng đủ năm yêu cầu của đề tài.
 
-TABLE Bảng 4.4. Kết quả kiểm thử thời gian thực
-| Ngày | Bộ phát hiện | Kịch bản | Kết quả |
-| 13/10/2026 | rule_fallback | DDoS, 21 IP | Cảnh báo đầu sau 18,330 giây, có 105 cửa sổ và sau restart vẫn là 105, luật Kibana có ghi lịch sử. Đạt |
-| 13/10/2026 | rule_fallback | Scan, 1 IP | Cảnh báo đầu sau 12,295 giây, có 5 cửa sổ và sau restart vẫn là 5. Đạt |
-| 13/10/2026 | rule_fallback | Bình thường, 180 giây, 352 record | 0 cửa sổ cảnh báo. Đạt |
-| 29/10/2026 | kmeans_cblof | DDoS, chạy 2 lần | Cảnh báo đầu sau 18,317 và 18,318 giây, có 105 cửa sổ và sau restart vẫn là 105. Đạt |
-| 29/10/2026 | kmeans_cblof | Bình thường, 180 giây | 6 cửa sổ cảnh báo, vượt mức cho phép là 2. Không đạt |
+- Về dữ liệu, hệ thống xử lý access log thật của máy chủ NASA và log mô phỏng có nhãn. Sau làm sạch, tầng silver có 1.891.709 dòng log NASA và 1.065.283 dòng log mô phỏng. Bước làm sạch được kiểm chứng bằng tập dữ liệu bẩn có đáp án, khớp cả 13 phép so khớp.
+- Về lưu trữ, toàn bộ pipeline theo lô đọc và ghi trực tiếp trên HDFS theo các tầng raw, bronze, silver, gold. Số dòng của mọi tầng khớp với bộ số liệu chính thức. Log, đặc trưng và cảnh báo được đưa sang Elasticsearch, số document khớp với số dòng trên HDFS.
+- Về xử lý bằng Spark, hệ thống trích 238.295 cửa sổ đặc trưng từ dữ liệu mô phỏng và 358.687 cửa sổ từ log NASA bằng một hàm dùng chung cho cả lô và luồng. Phần thống kê lỗi viết bằng Spark SQL, được đối chứng với DataFrame API và RDD, đều cho kết quả trùng khớp.
+- Về phát hiện bất thường, mô hình KMeans kết hợp CBLOF đạt recall 0,998, precision 0,720 và F1 0,836 trên tập kiểm tra của dữ liệu mô phỏng, vượt luật ngưỡng viết tay ở khả năng bắt DDoS. Phép tính z score bằng Spark SQL tìm được 9 giờ lỗi tăng đột biến trên log NASA.
+- Về dashboard và cảnh báo, hai dashboard Kibana trình bày thống kê lỗi và cửa sổ bất thường, luật cảnh báo kích hoạt khi có cảnh báo mới. Trong thời gian thực, mô hình phát hiện DDoS sau 14,4 giây và dò quét sau 16,4 giây. Trang giám sát tiếng Việt giúp chạy kịch bản tấn công và đọc giải thích cảnh báo mà không cần thao tác trên Kibana.
 
-Với model thì DDoS phân tán được phát hiện với độ trễ gần bằng rule. Nhưng ngược lại thì traffic bình thường bị báo nhầm 6 cửa sổ trong 3 phút. Điều này cũng khớp với kết quả batch ở mục 4.2, ở đó có khoảng 28% cảnh báo là báo nhầm. Nhóm chưa phân tích từng cửa sổ báo nhầm này. Nhóm nghĩ một nguyên nhân có thể là ngưỡng p99 được đặt trên cửa sổ không chồng, còn streaming lại dùng cửa sổ trượt nên một hành vi lạ có thể xuất hiện ở nhiều cửa sổ liền nhau. Kịch bản scan với model thì chưa có lần chạy nào hoàn chỉnh. Các số đo trên là quan sát trên một máy, nhóm không chắc lần chạy nào cũng ra đúng con số này.
+## 4.2 Hạn chế
 
-Một IP có thể nằm trong nhiều cửa sổ trượt, vì vậy 105 document cảnh báo không có nghĩa là có 105 cuộc tấn công khác nhau.
+Bên cạnh kết quả đạt được, hệ thống còn một số hạn chế.
 
-# CHƯƠNG 5. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+- Precision của mô hình trên dữ liệu mô phỏng là 0,720, trong khoảng bốn cảnh báo có hơn một cảnh báo sai. Nguyên nhân là ngưỡng được chọn bằng phân vị 99 mà không dùng nhãn, chấp nhận báo nhầm để gần như không bỏ sót tấn công.
+- Trong thời gian thực, mô hình phát hiện đúng DDoS và dò quét nhưng bài kiểm thử traffic thường không đạt. Có 5 cửa sổ báo nhầm so với giới hạn 2, đều từ một IP có ít request và nửa số request lỗi 5xx. Ngưỡng được tính trên cửa sổ cố định 5 phút của dữ liệu lô nhưng áp dụng cho cửa sổ trượt mỗi phút, nên một nhóm request lỗi bị cảnh báo lặp lại trong nhiều cửa sổ chồng nhau, và cửa sổ chỉ có 3 đến 4 request vẫn được chấm điểm.
+- Dữ liệu mô phỏng do nhóm tự sinh. Các kiểu tấn công trong bộ sinh có dấu hiệu rõ ràng hơn tấn công thực tế, nên kết quả đánh giá có thể cao hơn khi áp dụng vào hệ thống thật.
+- Log NASA không có nhãn nên kết quả trên NASA chỉ được đánh giá định tính.
+- Hệ thống chạy trên một máy với một Spark worker 2 lõi, một DataNode và hệ số nhân bản 1. Cấu hình này chưa thể hiện khả năng chịu lỗi và mở rộng của HDFS và Spark.
+- Các số đo hiệu năng lưu trữ chỉ mang tính minh họa vì chạy trên một máy với dữ liệu nhỏ.
 
-## 5.1 Kết quả đạt được
+## 4.3 Hướng phát triển
 
-- Làm được pipeline bronze → silver → gold trên Spark standalone và HDFS, xử lý 1.891.715 dòng log NASA và 1.065.283 dòng log mô phỏng.
-- Có 11 đặc trưng theo cửa sổ 5 phút dùng chung cho batch và streaming.
-- Model KMeans + CBLOF trên tập test mô phỏng được precision 0,720, recall 0,998, F1 0,836 và PR-AUC 0,998. So với cách lấy khoảng cách tới tâm riêng thì CBLOF nâng F1 từ 0,216 lên 0,836.
-- Streaming dùng model đã bàn giao, phát hiện DDoS sau khoảng 18,3 giây và không bị ghi trùng sau khi khởi động lại.
-- Có năm index Elasticsearch, hai dashboard Kibana, luật cảnh báo có ghi lịch sử thực thi, và một trang demo tiếng Việt.
+Từ các hạn chế trên, nhóm đề xuất các hướng phát triển sau.
 
-## 5.2 Hạn chế
-
-Simulator là do nhóm tự viết nên tấn công có dấu hiệu rõ, dễ tách hơn so với traffic thật, F1 0,836 chỉ có ý nghĩa trên bộ dữ liệu này thôi. NASA thì không có nhãn nên nhóm chưa đánh giá ra số liệu được trên log thật. Precision 0,72 nghĩa là khoảng 28% cảnh báo là báo nhầm, và bài kiểm thử traffic bình thường với model ở streaming cũng chưa đạt vì có 6 cửa sổ báo nhầm trong 3 phút. Nếu nâng ngưỡng lên thì sẽ ít báo nhầm hơn nhưng có thể bị bỏ sót.
-
-Gom theo IP thì bỏ qua trường hợp nhiều người dùng chung một IP qua NAT hoặc proxy. DDoS phân tán mà mỗi IP chỉ có rất ít request thì có thể rơi xuống dưới mức 3 request và bị gán điểm 0. Việc thay bytes thiếu bằng 0 có thể làm lệch mean_bytes và max_bytes trên NASA. Trên NASA còn có các đặc trưng gần như lúc nào cũng bằng 0 như ratio_5xx, ratio_post, ratio_sus_path nên độ lệch chuẩn rất nhỏ. Sau khi qua StandardScaler thì một cửa sổ hiếm hoi khác 0 sẽ bị khuếch đại lên thành điểm hàng trăm, vì vậy thứ hạng top cảnh báo NASA nghiêng về sự kiện hiếm hơn là sự kiện nghiêm trọng. Cụm lớn được giả định là hành vi bình thường, nếu tấn công phổ biến tới mức thành cụm lớn thì giả định này sẽ sai.
-
-Hệ thống chỉ chạy một worker, một DataNode và một node Elasticsearch nên chưa chứng minh được khả năng mở rộng hay chịu lỗi khi mất node. Fit lại KMeans NASA trên máy demo thì kết quả vẫn còn chênh vài chục cửa sổ giữa các lần chạy.
-
-## 5.3 Hướng phát triển
-
-- Đánh giá trên log web hiện đại có nhãn và phân tích kỹ từng cảnh báo nhầm.
-- Đặt ngưỡng riêng cho cửa sổ trượt của streaming, hoặc gộp các cửa sổ liền nhau của cùng một IP thành một sự kiện.
-- Thêm đặc trưng tổng hợp cho toàn hệ thống để bắt được DDoS phân tán.
-- So sánh thêm với Isolation Forest [@liu2008] hoặc autoencoder.
-- Thêm worker và DataNode, dùng Kafka làm nguồn log, chạy benchmark cùng một job trên nhiều kích thước dữ liệu và số worker khác nhau.
-- Bật bảo mật kết nối cho Elasticsearch và Kibana trước khi đem ra dùng ngoài môi trường học tập.
+- Hiệu chỉnh riêng cho nhánh thời gian thực, gồm chọn ngưỡng trên chính cửa sổ trượt, tăng số request tối thiểu để chấm điểm và gộp các cửa sổ chồng nhau của cùng một IP thành một cảnh báo.
+- Thêm Spark worker và DataNode, tăng hệ số nhân bản để kiểm chứng khả năng chịu lỗi và đo hiệu năng trên cụm nhiều nút.
+- Dùng Kafka làm nguồn luồng thay cho thư mục tệp, giúp nhận log từ nhiều máy chủ.
+- So sánh thêm các phương pháp phát hiện bất thường khác như Isolation Forest [@liu2008] và thử trên bộ dữ liệu tấn công có nhãn công khai.
+- Bổ sung kênh cảnh báo ra ngoài như thư điện tử hoặc ứng dụng nhắn tin, và notebook phân tích để người quản trị tự khai thác dữ liệu.
 
 #* TÀI LIỆU THAM KHẢO
 
@@ -440,20 +643,13 @@ Hệ thống chỉ chạy một worker, một DataNode và một node Elasticsea
 
 #* PHỤ LỤC. HƯỚNG DẪN CÀI ĐẶT VÀ CHẠY
 
-Các lệnh dưới đây chạy từ thư mục gốc của repository, trên Windows thì dùng PowerShell.
+Phụ lục mô tả các bước dựng lại hệ thống trên một máy mới. Câu lệnh cụ thể của từng bước được ghi trong tệp README.md ở thư mục gốc của mã nguồn.
 
-- Dựng môi trường: cp .env.example .env, đặt KIBANA_ENCRYPTION_KEY, rồi docker compose up -d --build.
-- Tải NASA: powershell -File scripts/download_nasa.ps1, nếu dùng Linux thì chạy sh scripts/download_nasa.sh.
-- Sinh simulator: python -m generator.simulate --minutes 1440 --rate 12 --attack-repeat 30 --start 2026-01-10T00:00:00Z --seed 42.
-- Ingest: .\scripts\submit.ps1 ingest_nasa.py và .\scripts\submit.ps1 ingest_http_access.py.
-- Đặc trưng: .\scripts\submit.ps1 build_features.py --source sim, rồi chạy lại với --source nasa.
-- Mô hình: .\scripts\submit.ps1 detect_anomalies.py --source sim để train, đánh giá và lưu model cho streaming, rồi chạy tiếp với --source nasa.
-- Chuẩn bị đủ batch và serving cho demo: powershell -File scripts/run_all.ps1 -Batch -Serve -Hdfs.
-- Streaming: .\scripts\submit.ps1 stream_detect.py, thêm --detector model nếu muốn bắt buộc dùng model, thiếu artifact thì sẽ báo lỗi.
-- Sinh traffic thời gian thực: python -m generator.stream_simulate --attack ddos --attack-after 20 --duration 120.
-- Kiểm thử thời gian thực: python scripts/verify_realtime.py --attack ddos, có thể đổi ddos thành scan hoặc none, mỗi lần chạy dùng thư mục và checkpoint riêng.
-- Import dashboard: scripts/kibana_import.ps1.
-- Trung tâm giám sát: python -m console.server, mở http://127.0.0.1:8765.
-- Kiểm tra HDFS: docker compose exec namenode hdfs dfs -ls -R /lake, hdfs dfsadmin -report, hdfs fsck /lake -files -blocks.
-- Giao diện: Spark 8080, HDFS 9870, Elasticsearch 9200, Kibana 5601.
-- Kết quả batch nằm ở data/reports gồm dq_nasa.json, metrics_sim.json, metrics_nasa.json, model_comparison.md, model_meta.json và thư mục figures.
+- Bước 1. Cài Docker Desktop và Python 3. Máy cần đủ bộ nhớ để chạy đồng thời Spark, HDFS, Elasticsearch và Kibana.
+- Bước 2. Tạo tệp cấu hình môi trường bằng cách sao chép tệp mẫu đi kèm mã nguồn, sau đó đặt khóa mã hóa cho Kibana. Số lõi và bộ nhớ của Spark worker cũng được khai báo trong tệp này.
+- Bước 3. Khởi động cụm bằng Docker Compose. Lần đầu, Docker dựng ảnh Spark có sẵn các thư viện Python và connector Elasticsearch.
+- Bước 4. Tải log NASA tháng 7 năm 1995 từ Internet Traffic Archive vào thư mục dữ liệu thô.
+- Bước 5. Chạy script điều phối với lựa chọn hồ dữ liệu HDFS. Script sinh log mô phỏng, đưa dữ liệu lên HDFS, chạy lần lượt các job làm sạch, trích đặc trưng, chấm điểm, so số dòng với bộ số liệu chính thức rồi xuất sang Elasticsearch.
+- Bước 6. Chạy job thống kê lỗi bằng Spark SQL để tạo bảng thống kê và hình.
+- Bước 7. Chạy script thiết lập Kibana để tạo data view, hai dashboard và luật cảnh báo.
+- Bước 8. Chạy máy chủ của trang giám sát bằng Python, mở trang trên trình duyệt để chạy các kịch bản tấn công và xem cảnh báo.

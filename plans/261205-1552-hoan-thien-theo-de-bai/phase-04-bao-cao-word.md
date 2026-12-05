@@ -397,10 +397,31 @@ code hoặc JSON khi cần đối chiếu một chỗ cụ thể.
   - Precision trên hình `model_pr_curve.png` là của mẫu cửa sổ bình thường, không dùng làm số trong văn bản.
   - Ảnh `kibana_bat_thuong_model.png` vẫn là ảnh 29/10; nếu muốn ảnh mới có thể chụp lại sau một bài kiểm thử.
 
-**Lượt B**
-- Số chương, số bảng, số hình, số tài liệu tham khảo:
-- Vi phạm dấu câu còn lại:
+**Lượt B** (xong 05/12/2026)
+- Viết đè toàn bộ `doc/bao-cao-nhom.md`, 655 dòng, theo dàn ý: bìa, lịch 12 tuần, bảng phân công, cam đoan,
+  cảm ơn, mục lục, danh mục viết tắt, bảng, hình, 4 chương, tài liệu tham khảo, phụ lục. Dựng thử sau mỗi chương.
+  18 bảng đánh số (1.1 đến 1.3, 2.1, 3.1 đến 3.14) cộng 2 bảng không chú thích ở phần đầu, 18 hình (3.1 đến
+  3.18), 12 công thức, 2 khối SQL nguyên văn, 32 tài liệu tham khảo, cả 32 khóa REFS đều được trích nên không
+  xóa khóa nào. Không còn `[[`.
+- Vi phạm dấu câu còn lại: 0 trên md, 0 trên docx (`check_report_style.py`, trước khi Word cập nhật mục lục).
+- Thay đổi script: `COVER` ghi giảng viên là `[Thầy/Cô] Ngô Dương Hà` đúng như tin nhắn mở phiên, lời cam đoan
+  và lời cảm ơn cũng dùng nguyên chuỗi `[Thầy/Cô]`, Như tìm và thay một lần khi chốt. `ABBR` thêm CSV, HTTP, JSON,
+  RDD, ROC AUC, SQL, bỏ SQLi vì văn bản viết chèn SQL. `check_report_style.py` bỏ qua dòng cú pháp `TABLE -`.
 - Ghi chú cho lượt C:
+  - Đã đối chiếu tự động: mọi số trong md, trừ số mục, số hình, MSSV, ngày của lịch, có mặt trong
+    `so-lieu-bao-cao.md`. Số ngoài bảng còn lại là hằng số lý thuyết hoặc quy tắc code: 400 (ngưỡng lỗi), 100 đến
+    599 (miền mã trạng thái), ISO 8601, phân vị 95 của độ trễ. Vẫn cần soát giá trị và ngữ cảnh từng số.
+  - Câu mô tả cần mở code xác nhận: thứ tự lý do loại ở ingest NASA (mục 3.2.1); NASA fit lại với cùng pipeline
+    và cùng cách chọn ngưỡng (3.6.3); mô hình NASA cũng chọn ngưỡng phân vị 99 không được nêu số; cửa sổ dưới 3
+    request không chấm điểm cả ở streaming; luật dự phòng có tín hiệu DDoS phá cache theo IP; tắt refresh khi
+    ghi ES; xóa document cũ theo nguồn sau khi ghi; bước 6 phụ lục giả định job thống kê lỗi chạy riêng, không
+    nằm trong script điều phối.
+  - Câu diễn giải chưa có file nguồn trực tiếp, cân nhắc giữ hay bỏ: lý do luật ngưỡng bỏ sót DDoS (3.6.2, phụ đề
+    hình 3.13 nói cùng ý); hai giờ đột biến 23/07, 24/07 có lượng request thấp hơn trung bình (3.5).
+  - Hình 3.3 có chú thích trong ảnh với số 12.361 và 53 lỗi 5xx không có trong bảng số liệu, văn bản không nhắc.
+    Bỏ `model_pr_curve.png` vì precision trên hình là 0,84 của mẫu, lệch E10. Ảnh Kibana Hình 3.16 là ảnh 29/10,
+    văn bản không trích số trên ảnh.
+  - `BaoCao_Nhom.docx` đã dựng lại nhưng chưa chạy `update_docx_fields.ps1`, mục lục chưa có số trang.
 
 **Lượt C**
 - Kết quả đối chiếu số liệu và mô tả kỹ thuật:
