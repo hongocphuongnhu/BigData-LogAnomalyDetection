@@ -38,7 +38,7 @@ Lượt C kiểm tra bằng con mắt mới, tức là cuộc trò chuyện khá
 
 ## Thông tin Như cung cấp (điền sẵn trong prompt, không hỏi lại)
 
-- Giảng viên Ngô Dương Hà là Thầy hay Cô.
+- Giảng viên Ngô Dương Hà là Thầy. Bìa chỉ ghi Giảng viên hướng dẫn và họ tên, lời cam đoan và lời cảm ơn gọi Thầy Ngô Dương Hà.
 - Mức độ hoàn thành và tỷ lệ đóng góp của hai thành viên.
 - Lịch làm việc hằng tuần dựng từ ngày commit git.
 
@@ -404,8 +404,8 @@ code hoặc JSON khi cần đối chiếu một chỗ cụ thể.
   3.18), 12 công thức, 2 khối SQL nguyên văn, 32 tài liệu tham khảo, cả 32 khóa REFS đều được trích nên không
   xóa khóa nào. Không còn `[[`.
 - Vi phạm dấu câu còn lại: 0 trên md, 0 trên docx (`check_report_style.py`, trước khi Word cập nhật mục lục).
-- Thay đổi script: `COVER` ghi giảng viên là `[Thầy/Cô] Ngô Dương Hà` đúng như tin nhắn mở phiên, lời cam đoan
-  và lời cảm ơn cũng dùng nguyên chuỗi `[Thầy/Cô]`, Như tìm và thay một lần khi chốt. `ABBR` thêm CSV, HTTP, JSON,
+- Thay đổi script: `COVER` ghi Giảng viên hướng dẫn là `Ngô Dương Hà`, không kèm danh xưng, lời cam đoan
+  và lời cảm ơn gọi là `Thầy Ngô Dương Hà`. `ABBR` thêm CSV, HTTP, JSON,
   RDD, ROC AUC, SQL, bỏ SQLi vì văn bản viết chèn SQL. `check_report_style.py` bỏ qua dòng cú pháp `TABLE -`.
 - Ghi chú cho lượt C:
   - Đã đối chiếu tự động: mọi số trong md, trừ số mục, số hình, MSSV, ngày của lịch, có mặt trong

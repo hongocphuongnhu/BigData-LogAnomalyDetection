@@ -47,7 +47,7 @@ TABLE -
 
 #* LỜI CAM ĐOAN
 
-Nhóm xin cam đoan báo cáo đề tài Phân tích dữ liệu nhật ký hệ thống để phát hiện bất thường là kết quả làm việc của nhóm dưới sự hướng dẫn của [Thầy/Cô] Ngô Dương Hà. Các số liệu và kết quả trình bày trong báo cáo được lấy từ các lần chạy thực tế của hệ thống và có tệp kết quả lưu cùng mã nguồn. Các tài liệu tham khảo được trích dẫn đầy đủ trong danh mục tài liệu tham khảo.
+Nhóm xin cam đoan báo cáo đề tài Phân tích dữ liệu nhật ký hệ thống để phát hiện bất thường là kết quả làm việc của nhóm dưới sự hướng dẫn của Thầy Ngô Dương Hà. Các số liệu và kết quả trình bày trong báo cáo được lấy từ các lần chạy thực tế của hệ thống và có tệp kết quả lưu cùng mã nguồn. Các tài liệu tham khảo được trích dẫn đầy đủ trong danh mục tài liệu tham khảo.
 
 Nhóm xin chịu hoàn toàn trách nhiệm về nội dung của báo cáo.
 
@@ -55,7 +55,7 @@ Nhóm xin chịu hoàn toàn trách nhiệm về nội dung của báo cáo.
 
 #* LỜI CẢM ƠN
 
-Nhóm xin chân thành cảm ơn [Thầy/Cô] Ngô Dương Hà đã giảng dạy môn Nhập môn Big Data và hướng dẫn nhóm trong suốt quá trình thực hiện đề tài. Những kiến thức về hệ thống lưu trữ phân tán, xử lý dữ liệu bằng Spark và cách trình bày một báo cáo kỹ thuật là nền tảng để nhóm hoàn thành sản phẩm này.
+Nhóm xin chân thành cảm ơn Thầy Ngô Dương Hà đã giảng dạy môn Nhập môn Big Data và hướng dẫn nhóm trong suốt quá trình thực hiện đề tài. Những kiến thức về hệ thống lưu trữ phân tán, xử lý dữ liệu bằng Spark và cách trình bày một báo cáo kỹ thuật là nền tảng để nhóm hoàn thành sản phẩm này.
 
 Nhóm cũng xin cảm ơn Khoa Công nghệ Thông tin, Trường Đại học Công Thương Thành phố Hồ Chí Minh đã tạo điều kiện học tập. Do thời gian và kinh nghiệm còn hạn chế, báo cáo khó tránh khỏi thiếu sót. Nhóm rất mong nhận được góp ý để hoàn thiện đề tài.
 

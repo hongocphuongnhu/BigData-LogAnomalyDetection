@@ -243,7 +243,7 @@ const COVER = {
   topicNo: 'ĐỀ TÀI SỐ 13',
   topic: 'PHÂN TÍCH DỮ LIỆU NHẬT KÝ HỆ THỐNG ĐỂ PHÁT HIỆN BẤT THƯỜNG',
   // Bia chi dung dau phay, dau cham: nhan va gia tri tach bang tab, khong dung dau hai cham hay gach.
-  info: [['Giảng viên hướng dẫn', '[Thầy/Cô] Ngô Dương Hà'], ['Lớp', '14DHTH04'], ['Mã lớp học phần', '010110197108']],
+  info: [['Giảng viên hướng dẫn', 'Ngô Dương Hà'], ['Lớp', '14DHTH04'], ['Mã lớp học phần', '010110197108']],
   members: [['Nguyễn Xuân Định', '2001230178'], ['Hồ Ngọc Phương Như', '2001230629']],
   date: 'Thành phố Hồ Chí Minh, tháng 12 năm 2026',
 };
