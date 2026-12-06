@@ -1,0 +1,80 @@
+{
+  "title": "Phân tích dữ liệu nhật ký hệ thống để phát hiện bất thường",
+  "order": [
+    "nhom:bia",
+    "nhu:mo-dau",
+    "nhu:kien-truc",
+    "nhu:hdfs",
+    "dinh:mo-dau",
+    "dinh:du-lieu",
+    "dinh:lam-sach",
+    "dinh:kiem-chung",
+    "dinh:dac-trung",
+    "nhu:spark-sql",
+    "nhu:hieu-nang",
+    "dinh:mo-hinh",
+    "dinh:so-sanh",
+    "dinh:nasa",
+    "nhu:export",
+    "nhu:streaming",
+    "nhu:do-tre",
+    "nhu:kibana",
+    "nhom:dap-ung",
+    "dinh:han-che",
+    "nhu:han-che"
+  ],
+  "slides": [
+    {
+      "id": "bia",
+      "layout": "cover",
+      "title": "Phân tích dữ liệu nhật ký hệ thống để phát hiện bất thường",
+      "eyebrow": "ĐỒ ÁN NHẬP MÔN BIG DATA, ĐỀ TÀI SỐ 13",
+      "bullets": [
+        "Giảng viên hướng dẫn, Ngô Dương Hà",
+        "Nguyễn Xuân Định, 2001230178",
+        "Hồ Ngọc Phương Như, 2001230629",
+        "Lớp 14DHTH04, tháng 12 năm 2026"
+      ],
+      "notes": "Giới thiệu nhóm và đề tài. Như dẫn mở đầu, kiến trúc, HDFS, thống kê lỗi, real-time và cảnh báo. Định trình bày dữ liệu, làm sạch, đặc trưng và mô hình."
+    },
+    {
+      "id": "dap-ung",
+      "title": "Đáp ứng đủ 5 yêu cầu của đề tài",
+      "eyebrow": "TỔNG KẾT",
+      "bullets": [],
+      "table": {
+        "header": [
+          "Yêu cầu",
+          "Thành phần đáp ứng"
+        ],
+        "rows": [
+          [
+            "Dữ liệu log",
+            "Log NASA thật 1.891.715 dòng, log mô phỏng có nhãn 1.065.283 dòng"
+          ],
+          [
+            "Lưu trữ",
+            "HDFS ba tầng bronze, silver, gold và Elasticsearch"
+          ],
+          [
+            "Xử lý bằng Spark",
+            "Làm sạch, 11 đặc trưng, Spark SQL thống kê lỗi, Structured Streaming"
+          ],
+          [
+            "Phát hiện bất thường",
+            "KMeans và CBLOF, F1 0,836, recall 0,998"
+          ],
+          [
+            "Dashboard, cảnh báo",
+            "2 dashboard Kibana, luật cảnh báo 30 giây, trang giám sát"
+          ]
+        ],
+        "widths": [
+          1,
+          2.6
+        ]
+      },
+      "notes": "Đi lần lượt 5 dòng, mỗi dòng chỉ ra thành phần đã demo. Sau đó hai người nói hạn chế của phần mình."
+    }
+  ]
+}
