@@ -396,8 +396,9 @@ async function build() {
         { id: 'CaptionPlain', name: 'CaptionPlain', basedOn: 'Normal', next: 'Normal', run: { font: FONT, size: 22, italics: true },
           paragraph: { alignment: AlignmentType.CENTER, spacing: { before: 120, after: 80 }, keepNext: true } },
         { id: STYLE_EQUATION, name: STYLE_EQUATION, basedOn: 'Normal', next: 'Normal', run: { font: FONT, size: SIZE } },
-        { id: STYLE_SQL, name: STYLE_SQL, basedOn: 'Normal', next: 'Normal', run: { font: 'Consolas', size: 20 },
-          paragraph: { indent: { left: cm(0.5) }, spacing: { line: 240 } } },
+        { id: STYLE_SQL, name: STYLE_SQL, basedOn: 'Normal', next: 'Normal', run: { font: 'Consolas', size: 16 },
+          // Co 8: dong SQL dai nhat khoang 90 ky tu, co 10 se bi Word ngat giua dong.
+          paragraph: { indent: { left: cm(0.5), firstLine: 0 }, alignment: AlignmentType.LEFT, spacing: { line: 240 } } },
         { id: STYLE_REF, name: STYLE_REF, basedOn: 'Normal', next: 'Normal', run: { font: FONT, size: SIZE } },
         tocStyle(1, { bold: true }, 0),
         tocStyle(2, { bold: true, italics: true }, 260),

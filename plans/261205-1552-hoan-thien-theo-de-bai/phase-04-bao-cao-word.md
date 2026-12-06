@@ -1,7 +1,7 @@
 ---
 phase: 4
 title: "Viết mới báo cáo nhóm từ nguồn sự thật, đúng cấu trúc và văn phong"
-status: in_progress
+status: completed
 priority: P1
 effort: 3.5h, chia 3 lượt
 dependencies: [1, 2, 3]
@@ -322,11 +322,11 @@ code hoặc JSON khi cần đối chiếu một chỗ cụ thể.
 
 ### Tiêu chí đạt lượt C
 
-- [ ] 0 số liệu lệch. 0 vi phạm dấu câu trên md và docx.
-- [ ] Ít nhất 8 câu mô tả kỹ thuật đã đối chiếu code và đều đúng.
-- [ ] Có `BaoCao_Nhom.docx` và `BaoCao_Nhom.pdf` mới. Mục lục có số trang.
-- [ ] Số liệu mô hình khớp `metrics_sim.json`. Model, metadata, metrics không đổi trong `git status`.
-- [ ] Commit cục bộ.
+- [x] 0 số liệu lệch. 0 vi phạm dấu câu trên md và docx.
+- [x] Ít nhất 8 câu mô tả kỹ thuật đã đối chiếu code và đều đúng.
+- [x] Có `BaoCao_Nhom.docx` và `BaoCao_Nhom.pdf` mới. Mục lục có số trang.
+- [x] Số liệu mô hình khớp `metrics_sim.json`. Model, metadata, metrics không đổi trong `git status`.
+- [x] Commit cục bộ.
 
 ## Kết quả bàn giao (điền khi xong mỗi lượt)
 
@@ -423,8 +423,40 @@ code hoặc JSON khi cần đối chiếu một chỗ cụ thể.
     văn bản không trích số trên ảnh.
   - `BaoCao_Nhom.docx` đã dựng lại nhưng chưa chạy `update_docx_fields.ps1`, mục lục chưa có số trang.
 
-**Lượt C**
-- Kết quả đối chiếu số liệu và mô tả kỹ thuật:
-- Kết quả quét cuối:
-- Đường dẫn Word và PDF:
-- Số liệu cần dùng lại trên slide ở phiên 05:
+**Lượt C** (xong 06/12/2026)
+- Không còn `[Thầy/Cô]` trong md, lượt B đã ghi Thầy Ngô Dương Hà, không cần hỏi.
+- Đối chiếu số liệu: mọi số trong md có trong `so-lieu-bao-cao.md`, ngoài số mục, năm tài liệu, MSSV và hằng số
+  quy tắc. Đọc lại thẳng từ JSON và khớp: E8, E10 đến E13, E15 đến E21, G1 đến G11, H3 đến H8, C1 đến C8,
+  C19 và thứ tự 6 lượt xuất ở Bảng 3.14, B21, B22, I2, I4, I11, A2, D1, D2, F3. **0 số sai giá trị.** Một câu diễn
+  giải được làm rõ bằng số có nguồn: mục 3.5, hai giờ đột biến 23/07, 24/07 nay ghi 915 và 947 request, 27 và 29
+  lỗi 4xx, tỷ lệ 2,95 % và 3,06 %, theo G7, G8.
+- Đối chiếu 14 câu kỹ thuật với code, 12 đúng, 2 lệch đã sửa:
+  - Đúng: thứ tự lý do loại ở ingest NASA, gzip một partition rồi chia lại 16 (`ingest_nasa.py`); 9 bước làm sạch
+    mô phỏng, chuẩn hóa trim, viết hoa, viết thường, khử trùng theo trace_id, dừng nếu kiểm tra lại thất bại
+    (`ingest_http_access.py`); NASA fit lại cùng pipeline, cùng phân vị 99, k lấy từ `metrics_nasa.json`
+    (`score_demo_batch.py`); pipeline SQLTransformer, VectorAssembler, StandardScaler có trừ trung bình, KMeans
+    seed 42, silhouette trên mẫu tập train, cảnh báo khi điểm lớn hơn θ, mức nghiêm trọng 2 và 1,5 lần
+    (`detect_anomalies.py`); cửa sổ dưới 3 request có điểm 0 ở cả lô và luồng (`serving_common.score_model`);
+    streaming cửa sổ 5 phút trượt 1 phút, watermark 2 phút, trigger 10 giây, chế độ update, luật dự phòng có tín
+    hiệu cache_busting_flood, mã document băm từ nguồn, IP, thời điểm cửa sổ (`stream_detect.py`,
+    `serving_common.py`); xuất ES tắt refresh rồi bật lại, xóa document cũ theo nguồn sau khi ghi
+    (`export_to_es.py`); luật Kibana 30 giây, 1 phút, lớn hơn 0, hai hành động server log và index lịch sử
+    (`kibana_setup.py`); trang giám sát chỉ nghe 127.0.0.1, chặn Host và Origin lạ, 90 giây, 20 giây, tối đa 2
+    (`console/server.py`, `runner.py`); job thống kê lỗi gộp view `logs_all`, 7 câu SQL, Parquet gold và CSV, hai
+    khối SQL trong báo cáo trùng nguyên văn hằng `SQL_STATUS_SUMMARY`, `SQL_HOURLY_ERRORS` (`error_analytics.py`);
+    lý do luật ngưỡng bỏ sót DDoS có căn cứ trong `generator/attacks.py`, mỗi chiến dịch DDoS chia 400 đến 1.200
+    request cho 20 đến 60 IP; bước 6 phụ lục đúng, `run_all.py` không gọi `error_analytics.py`.
+  - Sửa mục 3.3: vùng tạm chỉ dùng khi đưa dữ liệu thô và mô hình lên HDFS. Kết quả Spark cũ được chuyển sang
+    thư mục lịch sử trước khi job ghi (`run_all.py` `upload_hdfs`, `archive_hdfs`).
+  - Sửa mục 2.6 và 3.6.1: biến đổi log áp dụng cả cho burst_rate (`features_common.LOG_FEATURES`).
+- Script dựng: khối SQL đổi sang cỡ 8, căn trái, bỏ thụt dòng đầu. Cỡ 10 cũ làm Word ngắt giữa dòng.
+- Quét cuối: `check_report_style.py` báo 0 vi phạm trên md và docx, chạy sau khi Word cập nhật mục lục.
+- Word và PDF: `doc/BaoCao_Nhom.docx`, `doc/BaoCao_Nhom.pdf`, 60 trang, mục lục có số trang. Đã xem ảnh trang
+  bìa, lịch làm việc, mục lục, Bảng 3.7, 3.10, 3.11, 3.12, Hình 3.6, 3.9, hai khối SQL, tài liệu tham khảo.
+- Model, `model_meta.json`, `metrics_*.json` không đổi trong `git status`.
+- Số liệu cần dùng lại trên slide ở phiên 05: NASA 1.891.715 dòng, 6 dòng loại, silver 1.891.709; mô phỏng
+  1.065.283 dòng, 2,72 % tấn công; tập bẩn 8.121 dòng, 179 loại, 13/13 khớp; pipeline HDFS 9 bước 440,0 giây;
+  238.295 và 358.687 cửa sổ; P 0,720, R 0,998, F1 0,836, PR AUC 0,998, θ 7,4929, k = 2; luật ngưỡng R 0,368;
+  tỷ lệ lỗi 0,58 % và 9,55 %, 9 giờ đột biến NASA; Parquet nhanh hơn JSONL 5,10 lần, nhỏ hơn 6,85 lần; cảnh
+  báo 2.069 và 2.423; streaming DDoS 14,4 giây, dò quét 16,4 giây, traffic thường không đạt với 5 cửa sổ báo nhầm.
+- Ghi chú cho phiên 05: README chưa có lệnh chạy `error_analytics.py` mà phụ lục bước 6 dẫn tới.

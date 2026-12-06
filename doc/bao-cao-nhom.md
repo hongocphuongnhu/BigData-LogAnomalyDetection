@@ -192,7 +192,7 @@ Một request riêng lẻ hiếm khi đủ để kết luận là tấn công. H
 
 $$ burst_rate = n_req / (t_last − t_first + 1) || (2.1)
 
-Các đặc trưng đếm và đặc trưng byte có phân bố lệch mạnh, một số cửa sổ có số request lớn hơn hàng nghìn lần so với số đông. Nếu đưa trực tiếp vào mô hình, các giá trị cực lớn này lấn át những đặc trưng còn lại. Hệ thống biến đổi các đặc trưng này theo công thức 2.2 trước khi chuẩn hóa, các đặc trưng tỷ lệ vốn nằm trong đoạn từ 0 đến 1 được giữ nguyên.
+Các đặc trưng đếm và đặc trưng byte có phân bố lệch mạnh, một số cửa sổ có số request lớn hơn hàng nghìn lần so với số đông. Nếu đưa trực tiếp vào mô hình, các giá trị cực lớn này lấn át những đặc trưng còn lại. Hệ thống biến đổi các đặc trưng này cùng tốc độ request theo công thức 2.2 trước khi chuẩn hóa, các đặc trưng tỷ lệ vốn nằm trong đoạn từ 0 đến 1 được giữ nguyên.
 
 $$ x' = ln(1 + x) || (2.2)
 
@@ -339,7 +339,7 @@ Hồ dữ liệu trên HDFS nằm dưới một thư mục gốc chung, chia th�
 
 ![Hình 3.5. Nội dung tầng gold trên HDFS](images/hdfs_gold_2026-12-05.png)
 
-Toàn bộ job xử lý theo lô đọc và ghi trực tiếp đường dẫn HDFS. Một script điều phối chạy lần lượt các bước, từ đưa dữ liệu thô lên HDFS tới chấm điểm. Khi ghi đè một thư mục, script ghi dữ liệu mới vào vùng tạm, chuyển bản cũ sang thư mục lịch sử rồi mới đổi tên vùng tạm thành thư mục chính thức. Nhờ vậy một lần chạy lỗi giữa chừng không làm mất dữ liệu đang dùng. Sau khi chạy xong, script so số dòng của từng tầng với bộ số liệu chính thức. Lần chạy ngày 05/12/2026 khớp toàn bộ, không có dòng lệch. Nếu có dòng lệch, script dừng trước bước xuất sang Elasticsearch. Bảng 3.4 trình bày số dòng ở từng tầng.
+Toàn bộ job xử lý theo lô đọc và ghi trực tiếp đường dẫn HDFS. Một script điều phối chạy lần lượt các bước, từ đưa dữ liệu thô lên HDFS tới chấm điểm. Khi đưa dữ liệu thô và mô hình lên HDFS, script chép vào vùng tạm trước, chuyển bản cũ sang thư mục lịch sử rồi mới đổi tên vùng tạm thành thư mục chính thức. Trước khi các job Spark ghi kết quả, thư mục kết quả cũ cũng được chuyển sang thư mục lịch sử thay vì bị xóa. Nhờ vậy một lần chạy lỗi giữa chừng không làm mất dữ liệu cũ, dữ liệu này vẫn khôi phục được từ thư mục lịch sử. Sau khi chạy xong, script so số dòng của từng tầng với bộ số liệu chính thức. Lần chạy ngày 05/12/2026 khớp toàn bộ, không có dòng lệch. Nếu có dòng lệch, script dừng trước bước xuất sang Elasticsearch. Bảng 3.4 trình bày số dòng ở từng tầng.
 
 TABLE Bảng 3.4. Số dòng và số phân vùng ở từng tầng trên HDFS
 | Dữ liệu | Log NASA | Log mô phỏng |
@@ -445,7 +445,7 @@ FROM scored
 ORDER BY source, hour_ts
 ```
 
-Log NASA có 9 giờ đột biến trong 662 giờ. Hình 3.7 biểu diễn tỷ lệ lỗi theo giờ và đánh dấu các giờ đột biến. Bảng 3.8 liệt kê bốn giờ đột biến tiêu biểu. Hai giờ có z cao nhất đều rơi vào 7 giờ UTC của hai ngày liên tiếp 23/07 và 24/07/1995, khi lượng request thấp nhưng số lỗi 4xx tăng. Giờ 19 ngày 18/07/1995 có nhiều request nhất trong các giờ đột biến và là giờ duy nhất trong bảng có lỗi 5xx. Giờ đột biến có z thấp nhất là 6 giờ ngày 08/07/1995 với z = 3,04 và tỷ lệ lỗi 1,72 %.
+Log NASA có 9 giờ đột biến trong 662 giờ. Hình 3.7 biểu diễn tỷ lệ lỗi theo giờ và đánh dấu các giờ đột biến. Bảng 3.8 liệt kê bốn giờ đột biến tiêu biểu. Hai giờ có z cao nhất đều rơi vào 7 giờ UTC của hai ngày liên tiếp 23/07 và 24/07/1995, khi lượng request thấp, chỉ 915 và 947 request, nên 27 và 29 lỗi 4xx đã đủ đẩy tỷ lệ lỗi lên 2,95 % và 3,06 %. Giờ 19 ngày 18/07/1995 có nhiều request nhất trong các giờ đột biến và là giờ duy nhất trong bảng có lỗi 5xx. Giờ đột biến có z thấp nhất là 6 giờ ngày 08/07/1995 với z = 3,04 và tỷ lệ lỗi 1,72 %.
 
 TABLE Bảng 3.8. Một số giờ lỗi tăng đột biến của log NASA
 | Giờ UTC | Request | Lỗi | Tỷ lệ lỗi | z |
@@ -476,7 +476,7 @@ TABLE Bảng 3.9. Thống kê lỗi theo nhãn của dữ liệu mô phỏng
 
 ### 3.6.1 Xây dựng mô hình
 
-Mô hình được xây dựng bằng Spark MLlib dưới dạng một pipeline gồm bốn bước. Bước biến đổi bằng SQLTransformer áp dụng công thức 2.2 cho các đặc trưng đếm và byte. VectorAssembler gộp 11 đặc trưng CORE thành một vectơ. StandardScaler chuẩn hóa theo công thức 2.3, có trừ trung bình và chia độ lệch chuẩn. Bước cuối là KMeans với seed 42. Vì phép biến đổi và chuẩn hóa nằm trong pipeline, nhánh thời gian thực chỉ cần nạp pipeline đã lưu là áp dụng đúng các bước như lúc huấn luyện.
+Mô hình được xây dựng bằng Spark MLlib dưới dạng một pipeline gồm bốn bước. Bước biến đổi bằng SQLTransformer áp dụng công thức 2.2 cho các đặc trưng đếm, tốc độ request và byte. VectorAssembler gộp 11 đặc trưng CORE thành một vectơ. StandardScaler chuẩn hóa theo công thức 2.3, có trừ trung bình và chia độ lệch chuẩn. Bước cuối là KMeans với seed 42. Vì phép biến đổi và chuẩn hóa nằm trong pipeline, nhánh thời gian thực chỉ cần nạp pipeline đã lưu là áp dụng đúng các bước như lúc huấn luyện.
 
 Dữ liệu mô phỏng được chia theo thời gian. Khoảng 70 % thời gian đầu, tính tới 16 giờ 48 phút ngày 10/01/2026, dùng để huấn luyện, phần còn lại dùng để kiểm tra. Cách chia theo thời gian tránh việc mô hình nhìn thấy dữ liệu tương lai khi học. Nhãn tấn công không được dùng khi huấn luyện mà chỉ dùng để đánh giá.
 
