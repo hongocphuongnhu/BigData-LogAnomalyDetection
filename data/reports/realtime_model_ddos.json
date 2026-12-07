@@ -1,0 +1,84 @@
+{
+  "run_date": "2026-12-05",
+  "detector": "kmeans_cblof",
+  "attack": "ddos",
+  "passed": true,
+  "exit_code": 0,
+  "run_id": "qa-ddos-9d40c6a1",
+  "stdout_log": "data/logs/realtime_model_ddos.log",
+  "verify_result": {
+    "attack": "ddos",
+    "run_id": "qa-ddos-9d40c6a1",
+    "detector": "kmeans_cblof",
+    "latency_seconds": 14.389,
+    "alert_documents_before_restart": 105,
+    "alert_documents_after_restart": 105,
+    "history_before": 13,
+    "history_after": 14,
+    "rule_execution_status": {
+      "status": "ok",
+      "last_execution_date": "2026-12-05T10:32:39.677Z",
+      "last_duration": 404
+    },
+    "rule_last_run": {
+      "outcome": "succeeded",
+      "outcome_order": 0,
+      "warning": null,
+      "outcome_msg": null,
+      "alerts_count": {
+        "new": 0,
+        "ignored": 0,
+        "recovered": 0,
+        "active": 0
+      }
+    },
+    "verified_at": "2026-12-05T10:32:51.539449+00:00"
+  },
+  "error_tail": null,
+  "manifest": {
+    "run_id": "19e3190605fb",
+    "started_at": "2026-12-05T10:30:03.625146+00:00",
+    "first_attack_at": "2026-12-05T10:30:23.625Z",
+    "ended_at": "2026-12-05T10:31:18.671054+00:00",
+    "attack_ips": [
+      "137.135.30.104",
+      "138.176.36.69",
+      "146.208.228.14",
+      "150.250.99.105",
+      "150.34.58.208",
+      "156.74.23.48",
+      "163.71.248.237",
+      "172.115.93.94",
+      "212.228.6.192",
+      "213.5.159.89",
+      "216.57.194.111",
+      "219.208.179.36",
+      "32.199.17.149",
+      "36.59.203.122",
+      "42.101.93.34",
+      "44.9.6.162",
+      "62.9.55.35",
+      "63.90.65.134",
+      "71.228.41.142",
+      "96.145.30.208",
+      "98.216.101.34"
+    ],
+    "normal_records": 159,
+    "attack_records": 893,
+    "published_records": 1052
+  },
+  "es_counts": {
+    "feature_windows": 200,
+    "alert_windows_total": 105,
+    "alert_windows_attack_ips": 105,
+    "attack_ips": 21,
+    "attack_ips_alerted": 21,
+    "false_positive_windows": 0,
+    "detectors_seen": {
+      "kmeans_cblof": 105
+    },
+    "reasons": {
+      "burst_rate": 105
+    }
+  }
+}

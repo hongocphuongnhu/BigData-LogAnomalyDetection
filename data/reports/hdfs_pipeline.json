@@ -1,0 +1,229 @@
+{
+  "generated_at": "2026-12-05T09:23:34Z",
+  "lake": "hdfs://namenode:9000/lake",
+  "steps": [
+    {
+      "job": "hdfs dfs -put",
+      "input": "/opt/spark/data/raw/nasa",
+      "output": "hdfs://namenode:9000/lake/raw/nasa",
+      "seconds": 12.8
+    },
+    {
+      "job": "hdfs dfs -put",
+      "input": "/opt/spark/data/bronze/demo_sim",
+      "output": "hdfs://namenode:9000/lake/bronze/demo_sim",
+      "seconds": 64.9
+    },
+    {
+      "input": "hdfs://namenode:9000/lake/raw/nasa",
+      "output": "hdfs://namenode:9000/lake/silver/nasa_access",
+      "job": "ingest_nasa.py",
+      "seconds": 168.0,
+      "log": "data\\logs\\hdfs-ingest_nasa-demo.log"
+    },
+    {
+      "input": "hdfs://namenode:9000/lake/bronze/demo_sim",
+      "output": "hdfs://namenode:9000/lake/silver/demo_sim",
+      "job": "ingest_http_access.py",
+      "seconds": 56.6,
+      "log": "data\\logs\\hdfs-ingest_http_access-demo.log"
+    },
+    {
+      "input": "hdfs://namenode:9000/lake/silver/nasa_access",
+      "output": "hdfs://namenode:9000/lake/gold/features_nasa",
+      "job": "build_features.py --source nasa",
+      "seconds": 33.0,
+      "log": "data\\logs\\hdfs-build_features-nasa.log"
+    },
+    {
+      "input": "hdfs://namenode:9000/lake/gold/features_nasa",
+      "output": "hdfs://namenode:9000/lake/gold/scores_nasa, hdfs://namenode:9000/lake/gold/alerts_nasa",
+      "job": "score_demo_batch.py --source nasa",
+      "seconds": 39.5,
+      "log": "data\\logs\\hdfs-score_demo_batch-nasa.log"
+    },
+    {
+      "input": "hdfs://namenode:9000/lake/silver/demo_sim",
+      "output": "hdfs://namenode:9000/lake/gold/features_sim",
+      "job": "build_features.py --source sim",
+      "seconds": 27.4,
+      "log": "data\\logs\\hdfs-build_features-sim.log"
+    },
+    {
+      "input": "hdfs://namenode:9000/lake/gold/features_sim",
+      "output": "hdfs://namenode:9000/lake/gold/scores_sim, hdfs://namenode:9000/lake/gold/alerts_sim",
+      "job": "score_demo_batch.py --source sim",
+      "seconds": 26.4,
+      "log": "data\\logs\\hdfs-score_demo_batch-sim.log"
+    },
+    {
+      "job": "hdfs dfs -put",
+      "input": "/opt/spark/data/gold/models/kmeans_core",
+      "output": "hdfs://namenode:9000/lake/gold/models/kmeans_core",
+      "seconds": 11.4
+    }
+  ],
+  "rows": {
+    "raw_nasa": {
+      "path": "hdfs://namenode:9000/lake/raw/nasa",
+      "format": "text",
+      "rows": 1891715
+    },
+    "bronze_sim": {
+      "path": "hdfs://namenode:9000/lake/bronze/demo_sim",
+      "format": "text",
+      "rows": 1065283
+    },
+    "silver_nasa": {
+      "path": "hdfs://namenode:9000/lake/silver/nasa_access",
+      "format": "parquet",
+      "rows": 1891709,
+      "partition_columns": [
+        "dt",
+        "hour"
+      ],
+      "partitions": 662
+    },
+    "rejected_nasa": {
+      "path": "hdfs://namenode:9000/lake/silver/_rejected/nasa_access",
+      "format": "parquet",
+      "rows": 6
+    },
+    "silver_sim": {
+      "path": "hdfs://namenode:9000/lake/silver/demo_sim",
+      "format": "parquet",
+      "rows": 1065283,
+      "partition_columns": [
+        "dt",
+        "hour"
+      ],
+      "partitions": 25
+    },
+    "rejected_sim": {
+      "path": "hdfs://namenode:9000/lake/silver/_rejected/demo_sim",
+      "format": "parquet",
+      "rows": 0,
+      "note": "khong co file du lieu"
+    },
+    "features_nasa": {
+      "path": "hdfs://namenode:9000/lake/gold/features_nasa",
+      "format": "parquet",
+      "rows": 358687,
+      "partition_columns": [
+        "dt"
+      ],
+      "partitions": 28
+    },
+    "scores_nasa": {
+      "path": "hdfs://namenode:9000/lake/gold/scores_nasa",
+      "format": "parquet",
+      "rows": 358687,
+      "partition_columns": [
+        "dt"
+      ],
+      "partitions": 28
+    },
+    "alerts_nasa": {
+      "path": "hdfs://namenode:9000/lake/gold/alerts_nasa",
+      "format": "parquet",
+      "rows": 2423,
+      "partition_columns": [
+        "dt"
+      ],
+      "partitions": 28
+    },
+    "features_sim": {
+      "path": "hdfs://namenode:9000/lake/gold/features_sim",
+      "format": "parquet",
+      "rows": 238295,
+      "partition_columns": [
+        "dt"
+      ],
+      "partitions": 2
+    },
+    "scores_sim": {
+      "path": "hdfs://namenode:9000/lake/gold/scores_sim",
+      "format": "parquet",
+      "rows": 238295,
+      "partition_columns": [
+        "dt"
+      ],
+      "partitions": 2
+    },
+    "alerts_sim": {
+      "path": "hdfs://namenode:9000/lake/gold/alerts_sim",
+      "format": "parquet",
+      "rows": 2069,
+      "partition_columns": [
+        "dt"
+      ],
+      "partitions": 1
+    }
+  },
+  "hdfs_du": {
+    "raw": {
+      "bytes": 20676672,
+      "bytes_with_replication": 20676672
+    },
+    "bronze": {
+      "bytes": 587304364,
+      "bytes_with_replication": 587304364
+    },
+    "silver": {
+      "bytes": 114352930,
+      "bytes_with_replication": 114352930
+    },
+    "gold": {
+      "bytes": 41272088,
+      "bytes_with_replication": 41272088
+    }
+  },
+  "expected_rows": {
+    "raw_nasa": 1891715,
+    "silver_nasa": 1891709,
+    "rejected_nasa": 6,
+    "silver_sim": 1065283,
+    "features_sim": 238295,
+    "features_nasa": 358687
+  },
+  "matches_official": true,
+  "mismatches": {},
+  "serve_steps": [
+    {
+      "job": "export_to_es.py --what logs-sim",
+      "input": "hdfs://namenode:9000/lake/silver/demo_sim",
+      "output": "elasticsearch",
+      "seconds": 114.1
+    },
+    {
+      "job": "export_to_es.py --what logs-nasa",
+      "input": "hdfs://namenode:9000/lake/silver/nasa_access",
+      "output": "elasticsearch",
+      "seconds": 198.5
+    },
+    {
+      "job": "export_to_es.py --what features --source sim",
+      "input": "hdfs://namenode:9000/lake/gold/scores_sim",
+      "output": "elasticsearch",
+      "seconds": 53.7
+    },
+    {
+      "job": "export_to_es.py --what alerts --source sim",
+      "input": "hdfs://namenode:9000/lake/gold/alerts_sim",
+      "output": "elasticsearch",
+      "seconds": 18.5
+    },
+    {
+      "job": "export_to_es.py --what features --source nasa",
+      "input": "hdfs://namenode:9000/lake/gold/scores_nasa",
+      "output": "elasticsearch",
+      "seconds": 59.4
+    },
+    {
+      "job": "export_to_es.py --what alerts --source nasa",
+      "input": "hdfs://namenode:9000/lake/gold/alerts_nasa",
+      "output": "elasticsearch",
+      "seconds": 18.9
+    }
+  ]
+}

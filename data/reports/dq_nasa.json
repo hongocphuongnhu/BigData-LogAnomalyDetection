@@ -1,6 +1,6 @@
 {
-  "source": "/opt/spark/data/raw/nasa",
-  "generated_at": "2026-10-13T10:03:17+00:00",
+  "source": "hdfs://namenode:9000/lake/raw/nasa",
+  "generated_at": "2026-12-05T09:19:45+00:00",
   "total_lines": 1891715,
   "silver_rows": 1891709,
   "rejected": {

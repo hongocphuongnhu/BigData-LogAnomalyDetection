@@ -2,9 +2,49 @@
   "logs-sim:sim": {
     "index": "logs-sim",
     "source": "sim",
-    "input_path": "hdfs://namenode:9000/lake/silver/http_access",
-    "input_rows": 61643,
-    "source_documents": 61643,
-    "seconds": 12.186
+    "input_path": "hdfs://namenode:9000/lake/silver/demo_sim",
+    "input_rows": 1065283,
+    "source_documents": 1065283,
+    "seconds": 107.364
+  },
+  "logs-nasa:nasa": {
+    "index": "logs-nasa",
+    "source": "nasa",
+    "input_path": "hdfs://namenode:9000/lake/silver/nasa_access",
+    "input_rows": 1891709,
+    "source_documents": 1891709,
+    "seconds": 183.102
+  },
+  "log-features:sim": {
+    "index": "log-features",
+    "source": "sim",
+    "input_path": "hdfs://namenode:9000/lake/gold/scores_sim",
+    "input_rows": 238295,
+    "source_documents": 238295,
+    "seconds": 45.082
+  },
+  "log-features:nasa": {
+    "index": "log-features",
+    "source": "nasa",
+    "input_path": "hdfs://namenode:9000/lake/gold/scores_nasa",
+    "input_rows": 358687,
+    "source_documents": 358687,
+    "seconds": 52.521
+  },
+  "log-alerts:sim": {
+    "index": "log-alerts",
+    "source": "sim",
+    "input_path": "hdfs://namenode:9000/lake/gold/alerts_sim",
+    "input_rows": 2069,
+    "source_documents": 2069,
+    "seconds": 11.393
+  },
+  "log-alerts:nasa": {
+    "index": "log-alerts",
+    "source": "nasa",
+    "input_path": "hdfs://namenode:9000/lake/gold/alerts_nasa",
+    "input_rows": 2423,
+    "source_documents": 2423,
+    "seconds": 11.447
   }
 }

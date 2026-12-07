@@ -1,0 +1,96 @@
+{
+  "manifest": "data/bronze/dirty_demo/_dirty_manifest.json",
+  "dq_report": "data/reports/dq_sim_dirty_demo.json",
+  "checked_at": "2026-12-05T09:08:22Z",
+  "injected": {
+    "malformed_json": 30,
+    "missing_required": 30,
+    "bad_timestamp": 30,
+    "invalid_enum": 30,
+    "out_of_range": 30,
+    "invariant_violation": 29,
+    "duplicate": 29,
+    "fixable_format": 29
+  },
+  "checks": [
+    {
+      "metric": "reject: malformed_json",
+      "expected": 30,
+      "detected": 30,
+      "ok": true
+    },
+    {
+      "metric": "reject: missing_required",
+      "expected": 30,
+      "detected": 30,
+      "ok": true
+    },
+    {
+      "metric": "reject: bad_timestamp",
+      "expected": 30,
+      "detected": 30,
+      "ok": true
+    },
+    {
+      "metric": "reject: invalid_enum",
+      "expected": 30,
+      "detected": 30,
+      "ok": true
+    },
+    {
+      "metric": "reject: out_of_range",
+      "expected": 30,
+      "detected": 30,
+      "ok": true
+    },
+    {
+      "metric": "reject: invariant_violation",
+      "expected": 29,
+      "detected": 29,
+      "ok": true
+    },
+    {
+      "metric": "duplicates_removed",
+      "expected": 29,
+      "detected": 29,
+      "ok": true
+    },
+    {
+      "metric": "normalized_rows",
+      "expected": 29,
+      "detected": 29,
+      "ok": true
+    },
+    {
+      "metric": "silver_rows",
+      "expected": 7913,
+      "detected": 7913,
+      "ok": true
+    },
+    {
+      "metric": "rows_read",
+      "expected": 8121,
+      "detected": 8121,
+      "ok": true
+    },
+    {
+      "metric": "post_check: violations",
+      "expected": 0,
+      "detected": 0,
+      "ok": true
+    },
+    {
+      "metric": "post_check: null_event_time",
+      "expected": 0,
+      "detected": 0,
+      "ok": true
+    },
+    {
+      "metric": "post_check: duplicate_trace_id",
+      "expected": 0,
+      "detected": 0,
+      "ok": true
+    }
+  ],
+  "result": "PASS"
+}

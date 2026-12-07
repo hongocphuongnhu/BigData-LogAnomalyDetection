@@ -1,0 +1,91 @@
+{
+  "run_date": "2026-12-05",
+  "detector": "kmeans_cblof",
+  "attack": "none",
+  "passed": false,
+  "exit_code": 1,
+  "run_id": "qa-none-c934f02d",
+  "stdout_log": "data/logs/realtime_model_none.log",
+  "verify_result": null,
+  "error_tail": [
+    "Traceback (most recent call last):",
+    "  File \"C:\\BigData-LogAnomalyDetection\\scripts\\verify_realtime.py\", line 131, in <module>",
+    "    main()",
+    "  File \"C:\\BigData-LogAnomalyDetection\\scripts\\verify_realtime.py\", line 99, in main",
+    "    assert count <= 2, f\"Qua nhieu canh bao gia: {count}\"",
+    "AssertionError: Qua nhieu canh bao gia: 5"
+  ],
+  "manifest": {
+    "run_id": "a7592e17bdd0",
+    "started_at": "2026-12-05T10:36:53.418972+00:00",
+    "first_attack_at": null,
+    "ended_at": "2026-12-05T10:39:53.473565+00:00",
+    "attack_ips": [],
+    "normal_records": 346,
+    "attack_records": 0,
+    "published_records": 346
+  },
+  "es_counts": {
+    "feature_windows": 255,
+    "alert_windows_total": 5,
+    "alert_windows_attack_ips": 0,
+    "attack_ips": 0,
+    "attack_ips_alerted": 0,
+    "false_positive_windows": 5,
+    "detectors_seen": {
+      "kmeans_cblof": 5
+    },
+    "reasons": {
+      "ratio_5xx": 5
+    },
+    "false_positive_ips": 1,
+    "false_positive_details": [
+      {
+        "ip": "172.217.241.100",
+        "window_start": 1796466840000,
+        "n_req": 4.0,
+        "ratio_5xx": 0.5,
+        "score": 7.533192773626653,
+        "threshold": 7.492854447415207,
+        "severity": "low"
+      },
+      {
+        "ip": "172.217.241.100",
+        "window_start": 1796466900000,
+        "n_req": 4.0,
+        "ratio_5xx": 0.5,
+        "score": 7.533192773626653,
+        "threshold": 7.492854447415207,
+        "severity": "low"
+      },
+      {
+        "ip": "172.217.241.100",
+        "window_start": 1796466960000,
+        "n_req": 4.0,
+        "ratio_5xx": 0.5,
+        "score": 7.533192773626653,
+        "threshold": 7.492854447415207,
+        "severity": "low"
+      },
+      {
+        "ip": "172.217.241.100",
+        "window_start": 1796467020000,
+        "n_req": 4.0,
+        "ratio_5xx": 0.5,
+        "score": 7.533192773626653,
+        "threshold": 7.492854447415207,
+        "severity": "low"
+      },
+      {
+        "ip": "172.217.241.100",
+        "window_start": 1796467080000,
+        "n_req": 3.0,
+        "ratio_5xx": 0.6666666666666666,
+        "score": 10.762519074804235,
+        "threshold": 7.492854447415207,
+        "severity": "low"
+      }
+    ]
+  },
+  "note": "verify_realtime.py dung voi AssertionError vi so cua so bao nham 5 > 2; ket qua giu nguyen, khong chay lai."
+}
