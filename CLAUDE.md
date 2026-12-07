@@ -61,6 +61,7 @@ nhánh `feat/console`: trang demo tiếng Việt `console/`).
   Chỉ đọc output của Như (ES, Kibana) và gọi `generator.stream_simulate`, `scripts/verify_realtime.py`
   như lệnh, không import. `runner.py` giữ khóa "một việc một lúc" (live hoặc kiểm tra).
 - `plans/handoffs/` — **tài liệu bàn giao giữa hai nhánh. AI của Như: đọc `s2-dinh-batch-to-nhu-realtime-*.md` trước khi làm Phase 05–08.**
+  AI review nhánh `nhu/hoan-thien-de-bai`: đọc `s3-nhu-hoan-thien-de-bai-review-*.md` trước khi xem diff.
 - `doc/` — tài liệu đồ án. Đọc theo nhu cầu, không đọc cả thư mục:
   - `de-bai-va-rubric.md`: đề bài, rubric chấm điểm, cấu trúc báo cáo (trích từ file `.docx` của môn).
   - `hieu-de-tai-trong-10-phut.md`: tóm tắt đề tài, số liệu chính, câu hỏi phản biện.

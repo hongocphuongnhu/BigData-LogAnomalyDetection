@@ -32,7 +32,7 @@ Mọi số khớp báo cáo `BaoCao_Nhom.docx`; cột Nguồn là mã dòng tron
 
 Khi nói độ trễ, dùng **"khoảng 15 giây"** (14,4 giây với DDoS, 16,4 giây với dò quét).
 
-Không nói các số đã bỏ: 2.469 hoặc 2.487 cảnh báo NASA, 81.919 IP trên dashboard, 61.643 document,
+Không nói các số đã bỏ: 2.469 hoặc 2.487 cảnh báo NASA, 61.643 document,
 lần chạy thử 18/11, worker 4 lõi.
 
 ## 1. Chuẩn bị trước giờ bảo vệ (làm trước ~15 phút)
@@ -144,5 +144,6 @@ Không trình diễn kịch bản **Bình thường** trên lớp: đã biết c
 | Khởi động lại job có ghi trùng cảnh báo? | Không. Spark lưu checkpoint biết đã đọc tới đâu; mỗi cảnh báo có ID cố định (IP + thời gian) nên ghi lại thì đè lên. Lần thử 05/12: 105 cảnh báo trước và sau restart. |
 | Vì sao 105 cửa sổ mà chỉ 21 IP tấn công? | Cửa sổ 5 phút trượt mỗi phút, một IP nằm ở nhiều cửa sổ. Số cửa sổ không phải số cuộc tấn công. |
 | Hệ thống mở rộng được không? | Đang chạy 1 worker Spark (2 lõi, 2 GB), 1 DataNode, 1 node Elasticsearch để demo trên laptop, chưa chứng minh mở rộng. Kiến trúc cho thêm worker/DataNode; hướng tiếp là Kafka làm nguồn log. |
+| Dashboard ghi 81.919 IP, báo cáo ghi 79.433 host, sao lệch? | Cả hai đều là số **xấp xỉ**. Đếm chính xác số giá trị khác nhau trên dữ liệu lớn rất tốn bộ nhớ, nên Spark dùng `approx_count_distinct` và Elasticsearch dùng phép đếm cardinality, cả hai dựa trên thuật toán HyperLogLog++. Hai thuật toán có sai số riêng nên lệch nhau khoảng 3%. Số đếm chính xác như số dòng và số cảnh báo thì khớp nhau giữa HDFS và Elasticsearch. |
 | Em làm phần nào? (Như) | HDFS và pipeline batch trên HDFS, đưa dữ liệu sang Elasticsearch, Spark Streaming phát hiện thời gian thực, dashboard Kibana và luật cảnh báo, trang demo; phần hoàn thiện tháng 12: kiểm chứng làm sạch, thống kê lỗi Spark SQL, đo hiệu năng. |
 | Em làm phần nào? (Định) | Bộ sinh log có nhãn, làm sạch dữ liệu, trích đặc trưng, huấn luyện và đánh giá KMeans/CBLOF. |

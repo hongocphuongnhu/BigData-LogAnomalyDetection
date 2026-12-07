@@ -239,3 +239,8 @@ derby.log
 *.docker.env
 
 data/logs/
+
+# Tai lieu thuc hanh cua mon va thu muc nop bai (khong dua len repo)
+doc/THBigData/
+doc/HoNgocPhuongNhu_NguyenXuanDinh/
+doc/HoNgocPhuongNhu_NguyenXuanDinh.zip
